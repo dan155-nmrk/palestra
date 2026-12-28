@@ -114,8 +114,8 @@ var PLAN = {
     {id:'pulley',     name:'Pulley',                      sets:2, target:'2×8-10'},
     {id:'laterali',   name:'Superset: alzate laterali',   sets:3, target:'3×12-15'},
     {id:'revfly',     name:'Superset: croci inverse',     sets:2, target:'2×12-15'},
-    {id:'bicri_b',    name:'Superset: bicipiti al cavo',  sets:3, target:'3×10-12'},
-    {id:'bicri_t',    name:'Superset: tricipiti al cavo', sets:3, target:'3×10-12'}
+    {id:'bicri_b',    name:'Superset: bicipiti al cavo',  sets:4, target:'4×10-12'},
+    {id:'bicri_t',    name:'Superset: tricipiti al cavo', sets:4, target:'4×10-12'}
   ],
   U2: [
     {id:'trazioni',   name:'Trazioni (assistite se serve)',sets:4, target:'4×8', bw:true},
@@ -165,6 +165,26 @@ function load(){
   if(!s.extras) s.extras = {};
   // nuove schede (28 dic 2026): lo storico resta, il numero di serie riparte dalle schede nuove
   if(!s.v2){ s.v2=1; s.nsets={}; if(s.draft && !PLAN[String(s.draft.group).split('+')[0]]) s.draft=null; }
+  // 28 dic 2026: Upper 1 registrato nella versione provvisoria, aggiunto una volta sola allo storico
+  if(!s.imp1228){
+    s.imp1228=1;
+    var has=s.history.some(function(h){ return h.date==='2026-12-28' && String(h.group).split('+')[0]==='U1'; });
+    if(!has){
+      function st(kg,reps,n){ var a=[]; for(var i=0;i<n;i++) a.push({kg:kg,reps:reps}); return a; }
+      var w={id:'w_imp_20261228',group:'U1',date:'2026-12-28',note:'',ex:[
+        {id:'panca',name:'Panca piana',bw:false,unit:'rip',sets:st(50,8,4)},
+        {id:'latmachine',name:'Lat machine neutra',bw:false,unit:'rip',sets:st(52,9,3)},
+        {id:'laterali',name:'Superset: alzate laterali',bw:false,unit:'rip',sets:st(7.5,15,3)},
+        {id:'revfly',name:'Superset: croci inverse',bw:false,unit:'rip',sets:st(4,9,3)},
+        {id:'pulley',name:'Pulley',bw:false,unit:'rip',sets:st(40,8,2)},
+        {id:'bicri_b',name:'Superset: bicipiti al cavo',bw:false,unit:'rip',sets:st(20,8,4)},
+        {id:'bicri_t',name:'Superset: tricipiti al cavo',bw:false,unit:'rip',sets:st(16.5,10,4)}]};
+      var k=0; while(k<s.history.length && String(s.history[k].date)<=w.date) k++;
+      s.history.splice(k,0,w);
+    }
+  }
+  // 28 dic 2026: bicipiti e tricipiti al cavo passano a 4 serie
+  if(!s.v3){ s.v3=1; if(s.nsets){ delete s.nsets.bicri_b; delete s.nsets.bicri_t; } }
   if(s.draft && !s.extras[s.draft.group]) s.extras[s.draft.group]=[];
   return s;
 }
