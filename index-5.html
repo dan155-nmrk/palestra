@@ -30,8 +30,13 @@ h1{font-size:22px;margin:4px 0 14px;letter-spacing:.2px}
 .tabs{display:flex;gap:6px;margin-bottom:14px}
 .tab{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:12px;font:600 14px inherit;font-family:inherit;cursor:pointer}
 .tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.seg{display:flex;gap:8px;margin-bottom:12px}
-.seg button{flex:1;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 18px inherit;font-family:inherit;cursor:pointer}
+.seg{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.seg button{min-width:calc(50% - 4px)}
+.plan{font-size:14px;opacity:.85;margin:0 0 10px}
+.plan.scarico{opacity:1;color:var(--accent);font-weight:700}
+.plus{display:flex;align-items:center;gap:10px;margin:-2px 0 12px;font-size:16px}
+.plus input{width:22px;height:22px}
+.seg button{flex:1;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 18px inherit;font-family:inherit;cursor:pointer}
 .seg button.on{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
 .row{display:flex;gap:10px;align-items:center;margin-bottom:14px}
 .row label{font-size:13px;color:var(--muted)}
@@ -103,30 +108,51 @@ pre{white-space:pre-wrap;background:var(--field);border:1px solid var(--line);bo
 // Per cambiare gli esercizi modifica solo questa tabella.
 // id: usato da Vittoria Assoluta; unit: 'rip' = ripetizioni, 'sec' = secondi; bw: peso corporeo (kg = zavorra, vuoto = solo corpo)
 var PLAN = {
-  A: [
-    {id:'pressa',     name:'Pressa (o squat)',          sets:3, target:'3×6-8'},
-    {id:'panca',      name:'Panca piana',               sets:4, target:'4×5-8'},
-    {id:'latmachine', name:'Lat machine neutra',        sets:3, target:'3×8-10'},
-    {id:'bulgari',    name:'Affondi bulgari (per lato)',sets:3, target:'3×8-10 /lato'},
-    {id:'legcurl',    name:'Leg curl',                  sets:3, target:'3×10-12'},
-    {id:'laterali',   name:'Alzate laterali',           sets:3, target:'3×12-15'},
-    {id:'copenhagen', name:'Copenhagen plank (per lato)',sets:3, target:'3×20-30" /lato', unit:'sec', bw:true},
-    {id:'bicri_b',    name:'Superset: bicipiti',        sets:3, target:'3×10-12'},
-    {id:'bicri_t',    name:'Superset: tricipiti',       sets:3, target:'3×10-12'},
-    {id:'polpacci',   name:'Polpacci (calf raise)',     sets:2, target:'2×12-15'}
+  U1: [
+    {id:'panca',      name:'Panca piana',                 sets:4, target:'4×8-10'},
+    {id:'latmachine', name:'Lat machine neutra',          sets:3, target:'3×8-10'},
+    {id:'pulley',     name:'Pulley',                      sets:2, target:'2×8-10'},
+    {id:'laterali',   name:'Superset: alzate laterali',   sets:3, target:'3×12-15'},
+    {id:'revfly',     name:'Superset: croci inverse',     sets:2, target:'2×12-15'},
+    {id:'bicri_b',    name:'Superset: bicipiti al cavo',  sets:3, target:'3×10-12'},
+    {id:'bicri_t',    name:'Superset: tricipiti al cavo', sets:3, target:'3×10-12'}
   ],
-  B: [
-    {id:'stacco',     name:'Stacco rumeno',             sets:3, target:'3×8-10'},
-    {id:'military',   name:'Military press',            sets:4, target:'4×5-8'},
-    {id:'rematore',   name:'Rematore manubri',          sets:3, target:'3×8-10'},
-    {id:'trazioni',   name:'Trazioni alla sbarra',      sets:4, target:'4×max', bw:true},
-    {id:'dips',       name:'Dips',                      sets:4, target:'4×8-10', bw:true},
-    {id:'affondi',    name:'Affondi',                   sets:3, target:'3×8-10'},
-    {id:'pallof',     name:'Pallof press (per lato)',   sets:3, target:'3×10-12 /lato'},
-    {id:'curlbi',     name:'Curl bicipiti',             sets:2, target:'2×10-12'},
-    {id:'revfly',     name:'Croci inverse ai cavi',     sets:2, target:'2×12-15'}
+  U2: [
+    {id:'trazioni',   name:'Trazioni (assistite se serve)',sets:4, target:'4×8', bw:true},
+    {id:'military',   name:'Military press',              sets:4, target:'4×8-10'},
+    {id:'rematore',   name:'Rematore manubri',            sets:3, target:'3×8-10'},
+    {id:'chestinc',   name:'Chest press inclinata',       sets:4, target:'4×8-10'},
+    {id:'latcavi',    name:'Alzate laterali ai cavi',     sets:2, target:'2×12-15'},
+    {id:'curlbi',     name:'Curl bicipiti',               sets:2, target:'2×10-12'}
+  ],
+  L1: [
+    {id:'pressa',     name:'Pressa (kg totali)',          sets:4, target:'4×8-10'},
+    {id:'bulgari',    name:'Affondi bulgari (per lato)',  sets:3, target:'3×8-10 /lato'},
+    {id:'legcurl',    name:'Superset: leg curl',          sets:4, target:'4×10-12'},
+    {id:'legext',     name:'Superset: leg extension',     sets:3, target:'3×10-12'},
+    {id:'polpacci',   name:'Polpacci (calf raise)',       sets:3, target:'3×12-15'},
+    {id:'copenhagen', name:'Copenhagen plank (facoltativo)',sets:2, target:'2×20-30" /lato', unit:'sec', bw:true}
+  ],
+  L2: [
+    {id:'stacco',     name:'Stacco rumeno',               sets:3, target:'3×8-10'},
+    {id:'affondi',    name:'Affondi (per lato)',          sets:3, target:'3×8-10 /lato'},
+    {id:'pallof',     name:'Pallof press (facoltativo)',  sets:2, target:'2×10-12 /lato'}
   ]
 };
+var GNAME = {U1:'Upper 1', U2:'Upper 2', L1:'Lower 1', L2:'Lower 2', A:'Scheda A', B:'Scheda B'};
+function gLabel(g){ return String(g).split('+').map(function(k){ return GNAME[k]||k; }).join(' + '); }
+function planOf(g){ var out=[]; String(g).split('+').forEach(function(k){ out=out.concat(PLAN[k]||[]); }); return out; }
+// Calendario: settimana 1 dal 28 dic 2026, poi alternate. Scarico 11-17 gen 2027.
+var START = '2026-12-28';
+var SCARICO = [['2027-01-11','2027-01-17']];
+function weekNo(ds){ var a=new Date(START+'T12:00:00'), b=new Date(ds+'T12:00:00'); var w=Math.floor(Math.round((b-a)/86400000)/7); return ((w%2)+2)%2 ? 2 : 1; }
+function isScarico(ds){ return SCARICO.some(function(r){ return ds>=r[0] && ds<=r[1]; }); }
+function plannedGroup(ds){
+  var wd = new Date(ds+'T12:00:00').getDay(), w = weekNo(ds);
+  var a = w===1 ? 'U1' : 'U2', b = w===1 ? 'U2' : 'U1';
+  return {1:a, 2:'L1', 3:b, 5:a+'+L2'}[wd] || null;
+}
+
 
 // ============ STATO ============
 var KEY = 'pesi_v1';
@@ -136,25 +162,28 @@ function load(){
   try{ s = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
   if(!(s && s.history)) s = {history:[], draft:null, pal:null, order:{}, nsets:{}, up:{}};
   // esercizi aggiunti: restano salvati per scheda anche dopo aver chiuso l'allenamento
-  if(!s.extras) s.extras = {A:[],B:[]};
-  if(!s.extras.A) s.extras.A=[]; if(!s.extras.B) s.extras.B=[];
-  if(s.draft && s.draft.extra && s.draft.extra.length && !s.extras[s.draft.group].length) s.extras[s.draft.group] = s.draft.extra.slice();
+  if(!s.extras) s.extras = {};
+  // nuove schede (28 dic 2026): lo storico resta, il numero di serie riparte dalle schede nuove
+  if(!s.v2){ s.v2=1; s.nsets={}; if(s.draft && !PLAN[String(s.draft.group).split('+')[0]]) s.draft=null; }
+  if(s.draft && !s.extras[s.draft.group]) s.extras[s.draft.group]=[];
   return s;
 }
-function exs(){ return S.extras[S.draft.group]; }
+function exs(){ var g=S.draft.group; if(!S.extras[g]) S.extras[g]=[]; return S.extras[g]; }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 function today(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 function nextGroup(){
+  var p = plannedGroup(today()); if(p) return p;
+  var seq=['U1','L1','U2','U1+L2','U2','L1','U1','U2+L2'];
   var l = S.history.length ? S.history[S.history.length-1].group : null;
-  return l==='A' ? 'B' : 'A';
+  var i = seq.indexOf(l); return i<0 ? 'U1' : seq[(i+1)%seq.length];
 }
 function newDraft(g){
   return {group:g, date:today(), ex:{}, extra:[], note:''};
 }
 function ensureDraft(){ if(!S.draft){ S.draft = newDraft(nextGroup()); save(); } }
 function exList(){
-  var base = PLAN[S.draft.group].map(function(e){ return e; });
+  var base = planOf(S.draft.group);
   var all = base.concat(exs().map(function(n,i){ return {id:'extra'+i, name:n, sets:3, target:'', extra:true}; }));
   var ord = (S.order && S.order[S.draft.group]) || [];
   return all.slice().sort(function(x,y){
@@ -194,7 +223,12 @@ function render(){
 function renderLog(){
   ensureDraft();
   var d = S.draft, h = '';
-  h += '<div class="seg">'+['A','B'].map(function(g){ return '<button data-g="'+g+'" class="'+(d.group===g?'on':'')+'">Scheda '+g+'</button>'; }).join('')+'</div>';
+  var main = String(d.group).split('+')[0], plus = /\+L2$/.test(d.group);
+  var pg = plannedGroup(d.date);
+  h += '<div class="plan">'+(pg ? 'Da programma: <b>'+gLabel(pg)+'</b>' : 'Oggi da programma niente pesi')+' · settimana '+weekNo(d.date)+'</div>';
+  if(isScarico(d.date)) h += '<div class="plan scarico">Settimana di scarico: metà serie, carichi −10/20%, lontano dal cedimento.</div>';
+  h += '<div class="seg">'+['U1','U2','L1','L2'].map(function(g){ return '<button data-g="'+g+'" class="'+(main===g?'on':'')+'">'+GNAME[g]+'</button>'; }).join('')+'</div>';
+  if(main==='U1'||main==='U2') h += '<label class="plus"><input type="checkbox" id="plusL2"'+(plus?' checked':'')+'> Aggiungi Lower 2 (venerdì)</label>';
   h += '<div class="row"><div style="flex:1"><label>Data</label><input type="date" id="dDate" value="'+esc(d.date)+'"></div></div>';
   exList().forEach(function(e){
     var sets = setsOf(e), last = lastOf(e);
@@ -223,7 +257,7 @@ function renderHist(){
   S.history.slice().reverse().forEach(function(x,idx){
     var i = S.history.length-1-idx;
     var tot = x.ex.reduce(function(a,e){ return a+e.sets.length; },0);
-    h += '<div class="card" data-h="'+i+'"><div class="hist-top"><span class="hist-title">Scheda '+x.group+' · '+x.date.slice(8)+'/'+x.date.slice(5,7)+'/'+x.date.slice(0,4)+'</span><span class="hist-meta">'+tot+' serie</span></div>'
+    h += '<div class="card" data-h="'+i+'"><div class="hist-top"><span class="hist-title">'+esc(gLabel(x.group))+' · '+x.date.slice(8)+'/'+x.date.slice(5,7)+'/'+x.date.slice(0,4)+'</span><span class="hist-meta">'+tot+' serie</span></div>'
       + '<pre>'+esc(buildText(x))+'</pre><div class="acts"><button class="btn" data-hc="'+i+'">Copia</button><button class="btn ghost danger" data-hd="'+i+'">Elimina</button></div></div>';
   });
   h += '<div class="card"><div class="ex-name" style="margin-bottom:6px">Backup</div><p class="small">I dati stanno solo in questo browser. Copia il backup ogni tanto e conservalo (note, email a te stesso).</p><div class="acts"><button class="btn" id="bk">Copia backup</button><button class="btn" id="rs">Ripristina…</button></div></div>';
@@ -233,7 +267,7 @@ function renderHist(){
 // ============ TESTO PER CLAUDE ============
 function buildText(x){
   var L = [];
-  L.push('ALLENAMENTO PALESTRA — scheda '+x.group+' — '+x.date);
+  L.push('ALLENAMENTO PALESTRA — '+gLabel(x.group)+' — '+x.date);
   x.ex.forEach(function(e){
     var parts = e.sets.map(function(s){
       var kg = (s.kg===''||s.kg==null) ? 0 : s.kg;
@@ -298,7 +332,8 @@ document.addEventListener('click', function(ev){
   if(t.dataset.pal){ setPalette(t.dataset.pal); return; }
   if(t.id==='saveBtn'){ saveSession(); return; }
   if(tab==='log'){
-    if(t.dataset.g){ readInputs(); S.draft.group=t.dataset.g; S.draft.ex={}; save(); render(); return; }
+    if(t.dataset.g){ readInputs(); S.draft.group=t.dataset.g; save(); render(); return; }
+    if(t.id==='plusL2'){ readInputs(); var m0=String(S.draft.group).split('+')[0]; S.draft.group = t.checked ? m0+'+L2' : m0; save(); render(); return; }
     var card = t.closest('[data-ex]'); var id = card && card.dataset.ex;
     var e = id && exList().filter(function(x){return x.id===id;})[0];
     if(t.dataset.add!==undefined && e){ readInputs(); var arr=setsOf(e); arr.push({kg:'',reps:''}); rememberN(e,arr.length); save(); render(); return; }
