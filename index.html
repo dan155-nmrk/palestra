@@ -111,6 +111,7 @@ var PLAN = {
   U1: [
     {id:'panca',      name:'Panca piana',                 sets:4, target:'4×8-10'},
     {id:'latmachine', name:'Lat machine neutra',          sets:3, target:'3×8-10'},
+    {id:'pulley',     name:'Pulley',                      sets:2, target:'2×8-10'},
     {id:'crocicavi',  name:'Croci ai cavi',               sets:2, target:'2×12-15'},
     {id:'laterali',   name:'Superset: alzate laterali',   sets:3, target:'3×12-15'},
     {id:'revfly',     name:'Superset: croci inverse',     sets:2, target:'2×12-15'},
@@ -121,8 +122,8 @@ var PLAN = {
     {id:'trazioni',   name:'Trazioni (assistite se serve)',sets:4, target:'4×8', bw:true},
     {id:'military',   name:'Military press',              sets:4, target:'4×8-10'},
     {id:'rematore',   name:'Rematore manubri',            sets:3, target:'3×8-10'},
-    {id:'pulley',     name:'Pulley',                      sets:2, target:'2×8-10'},
-    {id:'chestinc',   name:'Chest press inclinata',       sets:4, target:'4×8-10'},
+    {id:'chestinc',   name:'Chest press inclinata',       sets:3, target:'3×8-10'},
+    {id:'dips',       name:'Dips (assistiti se serve)',   sets:3, target:'3×8-10', bw:true},
     {id:'latcavi',    name:'Alzate laterali ai cavi',     sets:2, target:'2×12-15'},
     {id:'curlbi',     name:'Superset: curl bicipiti',     sets:3, target:'3×10-12'},
     {id:'french',     name:'Superset: french press tricipiti', sets:3, target:'3×10-12'}
@@ -189,6 +190,8 @@ function load(){
   if(!s.v3){ s.v3=1; if(s.nsets){ delete s.nsets.bicri_b; delete s.nsets.bicri_t; } }
   // 29 dic 2026: curl di Upper 2 a 3 serie
   if(!s.v4){ s.v4=1; if(s.nsets) delete s.nsets.curlbi; }
+  // 29 dic 2026: chest press inclinata a 3 serie
+  if(!s.v5){ s.v5=1; if(s.nsets) delete s.nsets.chestinc; }
   if(s.draft && !s.extras[s.draft.group]) s.extras[s.draft.group]=[];
   return s;
 }
