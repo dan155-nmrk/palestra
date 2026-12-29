@@ -124,7 +124,7 @@ var PLAN = {
     {id:'pulley',     name:'Pulley',                      sets:2, target:'2×8-10'},
     {id:'chestinc',   name:'Chest press inclinata',       sets:4, target:'4×8-10'},
     {id:'latcavi',    name:'Alzate laterali ai cavi',     sets:2, target:'2×12-15'},
-    {id:'curlbi',     name:'Superset: curl bicipiti',     sets:2, target:'2×10-12'},
+    {id:'curlbi',     name:'Superset: curl bicipiti',     sets:3, target:'3×10-12'},
     {id:'french',     name:'Superset: french press tricipiti', sets:3, target:'3×10-12'}
   ],
   L1: [
@@ -187,6 +187,8 @@ function load(){
   }
   // 28 dic 2026: bicipiti e tricipiti al cavo passano a 4 serie
   if(!s.v3){ s.v3=1; if(s.nsets){ delete s.nsets.bicri_b; delete s.nsets.bicri_t; } }
+  // 29 dic 2026: curl di Upper 2 a 3 serie
+  if(!s.v4){ s.v4=1; if(s.nsets) delete s.nsets.curlbi; }
   if(s.draft && !s.extras[s.draft.group]) s.extras[s.draft.group]=[];
   return s;
 }
