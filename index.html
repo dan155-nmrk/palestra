@@ -145,9 +145,11 @@ var PLAN = {
 var GNAME = {U1:'Upper 1', U2:'Upper 2', L1:'Lower 1', L2:'Lower 2', A:'Scheda A', B:'Scheda B'};
 function gLabel(g){ return String(g).split('+').map(function(k){ return GNAME[k]||k; }).join(' + '); }
 function planOf(g){ var out=[]; String(g).split('+').forEach(function(k){ out=out.concat(PLAN[k]||[]); }); return out; }
-// Calendario: settimana 1 dal 28 dic 2026, poi alternate. Scarico 11-17 gen 2027.
+// Calendario: settimana 1 dal 28 dic 2026, poi alternate. Ciclo 3+1: scarico ogni 4a settimana (18-24 gen 2027, poi ogni 28 giorni) + settimana Elbaman.
 var START = '2026-12-28';
-var SCARICO = [['2027-01-11','2027-01-17']];
+var SCARICO = [['2027-01-18','2027-01-24'],['2027-02-15','2027-02-21'],['2027-03-15','2027-03-21'],
+  ['2027-04-12','2027-04-18'],['2027-05-10','2027-05-16'],['2027-06-07','2027-06-13'],['2027-07-05','2027-07-11'],
+  ['2027-08-02','2027-08-08'],['2027-08-30','2027-09-05'],['2027-09-20','2027-09-26']];
 function weekNo(ds){ var a=new Date(START+'T12:00:00'), b=new Date(ds+'T12:00:00'); var w=Math.floor(Math.round((b-a)/86400000)/7); return ((w%2)+2)%2 ? 2 : 1; }
 function isScarico(ds){ return SCARICO.some(function(r){ return ds>=r[0] && ds<=r[1]; }); }
 function plannedGroup(ds){
