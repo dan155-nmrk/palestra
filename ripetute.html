@@ -377,8 +377,10 @@ async function connectHr(){
   if(!navigator.bluetooth){setHrState("Bluetooth assente","warn");
     $("hrNote").style.display="";$("hrNote").textContent="Apri questa pagina con Chrome su Android, con Bluetooth e posizione attivi. Il timer funziona comunque.";return}
   try{
-    dev=await navigator.bluetooth.requestDevice({filters:[{services:["heart_rate"]}]});
-    wantHr=true; dev.addEventListener("gattserverdisconnected",onDisc);
+    const d=await navigator.bluetooth.requestDevice({filters:[{services:["heart_rate"]}]});
+    if(dev){dev.removeEventListener("gattserverdisconnected",onDisc);if(dev!==d){try{dev.gatt.disconnect()}catch(e){}}}
+    dev=d; wantHr=true; dev.addEventListener("gattserverdisconnected",onDisc);
+    if(dev.gatt.connected){setHrState((dev.name||"Fascia").replace(/^Polar /,""),"on");return}
     await gattConnect();
   }catch(e){
     if(e.name==="NotFoundError")return;
@@ -397,7 +399,12 @@ async function gattConnect(){
   await ch.startNotifications();
   setHrState((dev.name||"Fascia").replace(/^Polar /,""),"on");$("hrNote").style.display="none";
 }
+let reconnecting=false;
 async function onDisc(){
+  if(reconnecting)return; reconnecting=true;
+  try{await reconnectLoop()}finally{reconnecting=false}
+}
+async function reconnectLoop(){
   hr=null; setHrState("Ricollego…","warn");
   for(let i=0;i<6&&wantHr;i++){
     await new Promise(r=>setTimeout(r,1500*(i+1)));
