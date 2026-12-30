@@ -121,9 +121,9 @@ var PLAN = {
   U2: [
     {id:'trazioni',   name:'Trazioni (assistite se serve)',sets:4, target:'4×8', bw:true},
     {id:'military',   name:'Military press',              sets:4, target:'4×8-10'},
-    {id:'rematore',   name:'Rematore manubri',            sets:3, target:'3×8-10'},
     {id:'chestinc',   name:'Chest press inclinata',       sets:3, target:'3×8-10'},
-    {id:'dips',       name:'Dips (assistiti se serve)',   sets:3, target:'3×8-10', bw:true},
+    {id:'rematore',   name:'Superset: rematore manubri',  sets:3, target:'3×8-10'},
+    {id:'dips',       name:'Superset: dips (assistiti se serve)', sets:3, target:'3×8-10', bw:true},
     {id:'latcavi',    name:'Alzate laterali ai cavi',     sets:2, target:'2×12-15'},
     {id:'curlbi',     name:'Superset: curl bicipiti',     sets:3, target:'3×10-12'},
     {id:'french',     name:'Superset: french press tricipiti', sets:3, target:'3×10-12'}
@@ -194,6 +194,8 @@ function load(){
   if(!s.v5){ s.v5=1; if(s.nsets) delete s.nsets.chestinc; }
   // 29 dic 2026: croci inverse a 3 serie
   if(!s.v6){ s.v6=1; if(s.nsets) delete s.nsets.revfly; }
+  // 30 dic 2026: nuovo ordine fisso di Upper 2, l'ordine trascinato a mano riparte da quello nuovo
+  if(!s.v7){ s.v7=1; if(s.order){ Object.keys(s.order).forEach(function(k){ if(String(k).split('+')[0]==='U2') delete s.order[k]; }); } }
   if(s.draft && !s.extras[s.draft.group]) s.extras[s.draft.group]=[];
   return s;
 }
