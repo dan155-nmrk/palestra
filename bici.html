@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0c10">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Bici</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0c10'/%3E%3Cpath d='M8 36h12l5-14 8 26 6-18 4 6h13' fill='none' stroke='%2319d3a2' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+(function(){try{var u=location.href.split("#")[0];var ic="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0c10'/%3E%3Cpath d='M8 36h12l5-14 8 26 6-18 4 6h13' fill='none' stroke='%2319d3a2' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
+var m={name:"Bici",short_name:"Bici",start_url:u,scope:u.replace(/[^\/]*$/,""),display:"standalone",orientation:"portrait",background_color:"#0b0c10",theme_color:"#0b0c10",icons:[{src:ic,sizes:"any",type:"image/svg+xml"}]};
+var l=document.createElement("link");l.rel="manifest";l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"}));document.head.appendChild(l);}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#0b0c10;--ink:#f4f5f8;--muted:#8b90a0;--dim:#5b6070;--line:rgba(255,255,255,.08);
+  --glass:rgba(255,255,255,.045);--glass2:rgba(255,255,255,.08);
+  --fast1:#19d3a2;--fast2:#2ec5ff;--rec1:#2ec5ff;--rec2:#5b7cff;--warm1:#ffc53d;--warm2:#ff8a3d;
+  --ok:#3ee08f;--hot:#ffab2e;--bad:#ff3b4e;
+  --g1:#19d3a2;--g2:#2ec5ff;--g1a:rgba(25,211,162,.30);--g2a:rgba(46,197,255,.22);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+.glow{position:fixed;inset:-20% -20% auto -20%;height:70vh;z-index:0;pointer-events:none;
+  background:radial-gradient(60% 60% at 25% 30%,var(--g1a),transparent 70%),radial-gradient(50% 50% at 80% 10%,var(--g2a),transparent 70%);filter:blur(20px)}
+button{font-family:inherit;cursor:pointer;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px 48px}
+
+/* ---------- HOME ---------- */
+.brand{display:flex;align-items:flex-end;justify-content:space-between;margin:6px 0 18px;gap:10px}
+.brand h1{margin:0;font-size:34px;font-weight:900;letter-spacing:-1px;line-height:1;
+  background:linear-gradient(90deg,var(--fast1),var(--fast2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .d{color:var(--muted);font-size:14px;margin-top:6px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:99px;background:var(--glass2);border:1px solid var(--line);font-size:13px;font-weight:800;white-space:nowrap}
+.pill .led{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.pill.on .led{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.pill.warn .led{background:var(--hot)}
+
+.card{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.lbl{font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+.hero{position:relative;overflow:hidden;padding:20px 18px}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,61,110,.35),transparent 70%);pointer-events:none}
+.hero .when{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:var(--glass2)}
+.chip.today{background:linear-gradient(90deg,var(--fast1),var(--fast2));color:#fff}
+.chip.sc{background:rgba(255,197,61,.2);color:var(--warm1)}
+.big{font-size:56px;font-weight:900;letter-spacing:-2px;line-height:1;margin:12px 0 14px}
+.big small{font-size:22px;font-weight:700;letter-spacing:0;color:var(--muted);margin-left:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 16px}
+.stat{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.stat b{display:block;font-size:22px;font-weight:900}
+.stat span{font-size:12px;color:var(--muted)}
+.tl{display:flex;gap:3px;height:34px;align-items:flex-end}
+.tl i{display:block;border-radius:5px;min-width:3px}
+.tl i.warm,.tl i.cool{height:40%;background:linear-gradient(180deg,var(--warm1),var(--warm2));opacity:.75}
+.tl i.fast{height:100%;background:linear-gradient(180deg,var(--fast2),var(--fast1))}
+.tl i.rec{height:28%;background:linear-gradient(180deg,var(--rec1),var(--rec2));opacity:.85}
+.tl i.done{opacity:.22}
+.tl i.cur{box-shadow:0 0 0 2px #fff}
+.legend{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:8px}
+
+.steps{list-style:none;padding:0;margin:12px 0 0}
+.steps li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.steps li:first-child{border-top:none}
+.steps .dt{width:10px;height:10px;border-radius:50%;flex:none}
+.steps .t{margin-left:auto;color:var(--muted);white-space:nowrap}
+
+.path{display:flex;gap:6px;margin-top:10px}
+.path button{flex:1;border:none;background:var(--glass2);border-radius:12px;padding:8px 0 6px;font-size:11px;font-weight:700;color:var(--muted);line-height:1.15}
+.path button b{display:block;font-size:14px;color:var(--ink)}
+.path button.done{background:rgba(62,224,143,.18);color:var(--ok)}
+.path button.sel{box-shadow:0 0 0 2px var(--fast1);background:rgba(255,61,110,.18)}
+.path button.sc b{color:var(--warm1)}
+
+.rowb{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.stepper{display:flex;align-items:center;gap:6px;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:4px;flex:none}
+.stepper button{width:42px;height:42px;border:none;border-radius:12px;background:var(--glass2);font-size:22px;font-weight:700}
+.stepper .v{min-width:86px;text-align:center;font-size:19px;font-weight:900}
+.toggle{position:relative;width:52px;height:30px;flex:none}
+.toggle input{opacity:0;width:0;height:0}
+.toggle span{position:absolute;inset:0;border-radius:99px;background:var(--glass2);transition:.2s}
+.toggle span::before{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.toggle input:checked+span{background:linear-gradient(90deg,var(--fast1),var(--fast2))}
+.toggle input:checked+span::before{transform:translateX(22px)}
+.sep{height:1px;background:var(--line);margin:14px 0}
+.btnc{border:1px solid var(--line);background:var(--glass2);border-radius:14px;padding:11px 16px;font-size:15px;font-weight:800}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.warnt{color:var(--hot);margin:-6px 0 14px}
+
+.go{position:relative;width:100%;border:none;border-radius:24px;padding:22px;margin:6px 0 10px;
+  font-size:26px;font-weight:900;letter-spacing:4px;color:#fff;
+  background:linear-gradient(100deg,var(--fast1),var(--fast2));box-shadow:0 14px 40px -10px rgba(255,61,110,.8);animation:pulse 2.2s infinite}
+@keyframes pulse{0%{box-shadow:0 14px 40px -10px rgba(255,61,110,.8),0 0 0 0 rgba(255,61,110,.5)}100%{box-shadow:0 14px 40px -10px rgba(255,61,110,.8),0 0 0 16px rgba(255,61,110,0)}}
+.safety{font-size:12.5px;color:var(--dim);text-align:center;margin:0 10px 22px}
+
+.hist .h{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.hist .h:first-child{border-top:none}
+.hist .h span{color:var(--muted);white-space:nowrap}
+.hist button.h{width:100%;background:none;border:none;border-top:1px solid var(--line);text-align:left;font-size:14px;align-items:center;padding:12px 0}
+.hist button.h:first-child{border-top:none}
+.hist button.h::after{content:"›";font-size:22px;color:var(--muted);margin-left:4px}
+.resume{border-color:var(--hot)}
+
+/* ---------- RUN ---------- */
+#run{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));
+  user-select:none;-webkit-user-select:none;background:var(--bg);overflow:hidden}
+#run .bgl{position:absolute;inset:-30%;z-index:0;pointer-events:none;
+  background:radial-gradient(40% 32% at 50% 48%,var(--g1a),transparent 70%),radial-gradient(40% 30% at 75% 15%,var(--g2a),transparent 70%)}
+#run>*{position:relative;z-index:1}
+#run.on{display:flex}
+.rtop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.phase{display:inline-flex;align-items:center;padding:9px 16px;border-radius:99px;font-weight:900;font-size:17px;letter-spacing:1.5px;text-transform:uppercase;color:#fff;
+  background:linear-gradient(90deg,var(--g1),var(--g2));box-shadow:0 6px 24px -6px var(--g1);transition:background .4s}
+.rmeta{text-align:right;font-size:12px;color:var(--muted);line-height:1.2;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.rmeta b{display:block;font-size:20px;color:var(--ink);letter-spacing:0}
+.instr{text-align:center;margin:12px 0 0}
+.instr .a{font-size:14px;color:var(--muted);font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.instr .s{font-size:46px;font-weight:900;letter-spacing:-1px;line-height:1.05}
+.instr .s small{font-size:20px;color:var(--muted);font-weight:700;margin-left:6px;letter-spacing:0}
+
+.ringbox{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
+.ring{position:relative;width:min(86vw,42vh);aspect-ratio:1}
+.ring svg.r{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring .trk{stroke:rgba(255,255,255,.07)}
+.ring .prg{stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.heart{width:26px;height:26px;color:var(--g1);animation:beat 1s infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.25)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+.hrnum{font-size:min(28vw,17vh);font-weight:900;line-height:.92;letter-spacing:-3px;transition:color .3s}
+.hrlab{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.clock{font-size:min(14vw,8vh);font-weight:800;margin-top:6px;letter-spacing:-1px}
+
+.tgt{display:flex;align-items:baseline;justify-content:center;gap:12px;margin:4px 0 8px}
+.tgt .k{white-space:nowrap;font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.tgt b{white-space:nowrap;font-size:min(13vw,7.5vh);font-weight:900;letter-spacing:-1.5px;line-height:1;color:var(--ok)}
+.tgt .c{white-space:nowrap;font-size:17px;font-weight:800;color:var(--bad)}
+.gauge{margin:6px 4px 0}
+.gbar{position:relative;height:20px;border-radius:99px;
+  background:linear-gradient(90deg,rgba(46,197,255,.25) 0%,rgba(46,197,255,.25) 70.6%,#3ee08f 70.6%,#3ee08f 80%,#ffab2e 80%,#ffab2e 82.7%,#ff3b4e 82.7%)}
+.gmark{position:absolute;top:50%;width:28px;height:28px;border-radius:50%;background:#fff;border:5px solid var(--bg);transform:translate(-50%,-50%);box-shadow:0 0 14px rgba(255,255,255,.6);transition:left .4s,opacity .3s}
+.glab{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+.glab b{color:var(--ink)}
+.alert{position:absolute;left:0;right:0;top:4px;margin:0 auto;width:fit-content;max-width:92%;font-size:20px;font-weight:900;padding:10px 16px;border-radius:16px;background:var(--bad);color:#fff;
+  display:none;text-align:center;box-shadow:0 10px 30px -6px var(--bad);z-index:3}
+.alert.on{display:block;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.6}}
+.next{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);margin:12px 2px 8px}
+.next b{color:var(--ink)}
+.rtl{margin:0 0 12px}
+.rtl .tl{height:40px;gap:4px}
+.rtl .tl i{opacity:.4}
+.rtl .tl i.done{opacity:.12}
+.rtl .tl i.cur{opacity:1;height:100%;box-shadow:0 0 0 3px #fff,0 0 18px rgba(255,255,255,.7);min-width:14px;animation:bl 1.2s infinite}
+.ctrls{display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr 1fr;gap:8px;align-items:center}
+.cb{height:54px;border:1px solid var(--line);border-radius:16px;background:var(--glass2);font-size:15px;font-weight:800}
+.cb.main{height:62px;background:#fff;color:#0b0c10;font-size:16px;border:none}
+.cb.sm{font-size:13.5px}
+
+/* ---------- SUMMARY ---------- */
+#sum{display:none}
+#sum.on{display:block}
+.sumhead{font-size:42px;font-weight:900;letter-spacing:-1.5px;margin:8px 0 2px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.chart{width:100%;height:150px;display:block;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:8px 4px;text-align:right;border-top:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:700;font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;border-top:none}
+.adv{margin-top:12px;padding:12px 14px;border-radius:16px;background:rgba(62,224,143,.14);color:var(--ok);font-weight:800}
+.adv.w{background:rgba(255,171,46,.14);color:var(--hot)}
+textarea{width:100%;min-height:110px;background:rgba(0,0,0,.35);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px;font:12.5px ui-monospace,Menlo,monospace;margin-top:8px}
+
+/* ---------- BICI ---------- */
+.hero::after{background:radial-gradient(circle,rgba(25,211,162,.32),transparent 70%)}
+.go{color:#06120e;box-shadow:0 14px 40px -10px rgba(25,211,162,.7);animation:pulse2 2.2s infinite}
+@keyframes pulse2{0%{box-shadow:0 14px 40px -10px rgba(25,211,162,.7),0 0 0 0 rgba(25,211,162,.5)}100%{box-shadow:0 14px 40px -10px rgba(25,211,162,.7),0 0 0 16px rgba(25,211,162,0)}}
+.chip.today{color:#06120e}
+.toggle input:checked+span{background:linear-gradient(90deg,var(--fast1),var(--fast2))}
+.tl i.flat{height:50%;background:linear-gradient(180deg,#2ec5ff,#19d3a2)}
+.tl i.climb{height:100%;background:linear-gradient(180deg,#ff9a3c,#ff3d6e)}
+.tl i.sprint{height:70%;background:linear-gradient(180deg,#ff5ad1,#b66dff)}
+.tl i.hill{height:80%;background:linear-gradient(180deg,#ffc53d,#ff9a3c)}
+.tl i.warm,.tl i.cool{height:35%}
+.cadbox{display:grid;grid-template-columns:1.15fr 1fr;gap:10px;margin:12px 0 0}
+.cadbox>div{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:8px 12px;text-align:center}
+.cadbox .k{display:block;font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.cadbox b{display:block;font-weight:900;line-height:1.05;white-space:nowrap}
+.cad b{font-size:min(14vw,8vh);letter-spacing:-1.5px;color:var(--g2)}
+.res b{font-size:min(7.5vw,4.6vh);margin-top:6px}
+.cadbox .u{display:block;font-size:12px;color:var(--muted)}
+.ring{width:min(80vw,36vh)}
+.hrnum{font-size:min(26vw,15vh)}
+.clock{font-size:min(12vw,7vh)}
+.tgt b{color:var(--ok);font-size:min(9vw,5vh)}
+.gbar{background:linear-gradient(90deg,rgba(46,197,255,.25) 0%,rgba(46,197,255,.25) 43.75%,#3ee08f 43.75%,#3ee08f 62.5%,#ffab2e 62.5%,#ffab2e 67.5%,#ff3b4e 67.5%)}
+.next{gap:10px}
+.next span:last-child{text-align:right}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<!-- ================= HOME ================= -->
+<div class="wrap" id="home">
+  <div class="brand">
+    <div><h1>BICI</h1><div class="d" id="today"></div></div>
+    <button class="pill" id="btnHr"><span class="led"></span><span id="hrState">Collega fascia</span></button>
+  </div>
+  <p class="note warnt" id="hrNote" style="display:none"></p>
+
+  <div class="card resume" id="resume" style="display:none">
+    <div class="lbl" style="color:var(--hot)">Seduta interrotta</div>
+    <div id="resTxt" style="margin:6px 0 12px;font-size:15px"></div>
+    <div class="rowb" style="justify-content:flex-start;gap:8px"><button class="btnc" id="btnResume" style="background:linear-gradient(100deg,var(--fast1),var(--fast2));color:#06120e;border:none">Riprendi</button><button class="btnc" id="btnSaveLive">Chiudi e salva</button></div>
+  </div>
+
+  <div class="card hero">
+    <div class="when"><span class="lbl">Se piove · bici in palestra</span><span id="hChips"></span></div>
+    <div class="big num" id="hBig"></div>
+    <div class="tl" id="hTl"></div>
+    <div class="legend"><span>Riscaldamento 10'</span><span id="lgCool">Defaticamento 8'</span></div>
+    <div class="stats">
+      <div class="stat"><b class="num" id="sTot"></b><span>minuti totali</span></div>
+      <div class="stat"><b class="num">125–140</b><span>battiti</span></div>
+      <div class="stat"><b class="num">144</b><span>tetto</span></div>
+    </div>
+    <div class="note" style="margin:0">Tutto da seduto. Le pedalate vere le leggi sullo schermo della bici: qui vedi quelle da tenere.</div>
+  </div>
+
+  <div class="card">
+    <div class="lbl">Un giro da 9'</div>
+    <ul class="steps" id="steps"></ul>
+  </div>
+
+  <div class="card">
+    <div class="rowb">
+      <div><b>Giri</b><div class="note" style="margin-top:2px">3 di solito, 2 in settimana di scarico</div></div>
+      <div class="stepper"><button data-g="-1">−</button><span class="v num" id="gV"></span><button data-g="1">+</button></div>
+    </div>
+    <div class="sep"></div>
+    <div class="rowb">
+      <div><b>Livello pianura</b><div class="note" style="margin-top:2px" id="lvNote">Mettilo dopo la prima volta: l'app calcola salite e recuperi</div></div>
+      <div class="stepper"><button data-lv="-1">−</button><span class="v num" id="lvV"></span><button data-lv="1">+</button></div>
+    </div>
+    <div class="sep"></div>
+    <div class="rowb">
+      <div><b>Voce ai cambi</b><div class="note" style="margin-top:2px">Ti dice tratto, livello e pedalate</div></div>
+      <label class="toggle"><input type="checkbox" id="voice"><span></span></label>
+    </div>
+  </div>
+
+  <button class="go" id="btnStart">START</button>
+  <p class="safety">Sopra 144 per più di 30 secondi: togli un livello. Qualche secondo a 148 in salita va bene. Dolore al petto, giramenti o battito irregolare: fermati subito.</p>
+
+  <div class="card">
+    <div class="rowb"><div class="lbl">Storico</div><span class="note" style="margin:0">tocca una seduta per aprirla</span></div>
+    <div class="hist" id="hist"></div>
+  </div>
+
+  <div class="card">
+    <div class="lbl">Se non piove</div>
+    <p class="note" style="font-size:14.5px;color:var(--ink)">Esci in bici e falla registrare all'orologio. Stessa regola: facile, sotto 144.</p>
+  </div>
+</div>
+
+<!-- ================= SUMMARY ================= -->
+<div class="wrap" id="sum">
+  <div class="lbl" id="sumSub"></div>
+  <div class="sumhead" id="sumHead">Fatto 💪</div>
+  <div class="kpi" id="kpi"></div>
+  <div class="card">
+    <div class="lbl">Battito durante la seduta</div>
+    <svg class="chart" id="chart" viewBox="0 0 340 150" preserveAspectRatio="none"></svg>
+  </div>
+  <div class="card" id="sumBody"></div>
+  <div class="card">
+    <div class="lbl">Testo per Claude</div>
+    <textarea id="sumTxt" readonly></textarea>
+    <div class="rowb" style="margin-top:10px;justify-content:flex-start;gap:8px"><button class="btnc" id="btnCopy">Copia</button><button class="btnc" id="btnBack">Torna all'inizio</button></div>
+  </div>
+</div>
+
+<!-- ================= RUN ================= -->
+<div id="run">
+  <div class="bgl"></div>
+  <div class="rtop">
+    <div class="phase" id="phN">Pianura</div>
+    <div class="rmeta">Giro<b class="num" id="rep">–</b></div>
+    <div class="rmeta">Totale<b class="num" id="tot">0:00</b></div>
+  </div>
+  <div class="cadbox">
+    <div class="cad"><span class="k">Pedalate</span><b class="num" id="cadV">90</b><span class="u">al minuto</span></div>
+    <div class="res"><span class="k">Resistenza</span><b id="resV">media</b><span class="u" id="resU"></span></div>
+  </div>
+  <div class="ringbox">
+    <div class="alert" id="alr"></div>
+    <div class="ring">
+      <svg class="r" viewBox="0 0 200 200">
+        <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" id="rg1" stop-color="#19d3a2"/><stop offset="1" id="rg2" stop-color="#2ec5ff"/></linearGradient></defs>
+        <circle class="trk" cx="100" cy="100" r="90" fill="none" stroke-width="10"/>
+        <circle class="prg" id="prg" cx="100" cy="100" r="90" fill="none" stroke="url(#rg)" stroke-width="10" stroke-dasharray="565.49" stroke-dashoffset="565.49"/>
+      </svg>
+      <div class="in">
+        <svg class="heart" id="heart" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
+        <div class="hrnum num" id="hr">--</div>
+        <div class="hrlab" id="hrLab">battiti</div>
+        <div class="clock num" id="clk">0:00</div>
+      </div>
+    </div>
+  </div>
+  <div class="tgt"><span class="k">Zona</span><b class="num">125–140</b><span class="c">tetto 144</span></div>
+  <div class="gauge">
+    <div class="gbar"><div class="gmark" id="gm"></div></div>
+    <div class="glab"><span>90</span><span id="gTxt"></span><span>170</span></div>
+  </div>
+  <div class="next" id="nxt"></div>
+  <div class="rtl"><div class="tl" id="rTl"></div></div>
+  <div class="ctrls">
+    <button class="cb sm" data-lv="-1">Liv −1</button>
+    <button class="cb sm" data-lv="1">Liv +1</button>
+    <button class="cb main" id="cPause">Pausa</button>
+    <button class="cb" id="cSkip">Salta</button>
+    <button class="cb" id="cStop">Fine</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ===== Seduta bici indoor (Technogym, tutto da seduto) =====
+   10' riscaldamento + giri da 9' + 8' defaticamento. 3 giri = 45', 2 giri (scarico) = 36'. */
+const ROUND=[
+  {k:"flat", name:"Pianura",     desc:"Resistenza media",      cad:"90",      lv:[0,0],  rl:"media",       dur:180},
+  {k:"climb",name:"Salita",      desc:"+2–3 livelli",          cad:"70–75",   lv:[2,3],  rl:"+2–3 livelli",dur:120},
+  {k:"sprint",name:"Volata agile",desc:"Resistenza leggera",   cad:"100–105", lv:[-3,-2],rl:"leggera",     dur:60},
+  {k:"hill", name:"Salita dolce",desc:"+1–2 livelli",          cad:"80",      lv:[1,2],  rl:"+1–2 livelli",dur:120},
+  {k:"rec",  name:"Recupero",    desc:"Leggera, sciolto",      cad:"come vuoi",lv:[-3,-3],rl:"leggera",    dur:60}
+];
+/* settimane di scarico (lun–dom): 2 giri invece di 3 */
+const SCARICO=[["2027-01-18","2027-01-24"],["2027-02-15","2027-02-21"],["2027-03-15","2027-03-21"],["2027-04-12","2027-04-18"],
+  ["2027-05-10","2027-05-16"],["2027-06-07","2027-06-13"],["2027-07-05","2027-07-11"],["2027-08-02","2027-08-08"],["2027-08-30","2027-09-05"]];
+const ZONE=[125,140], CAP=144, CAP_SEC=30, GMIN=90, GMAX=170;
+const COL={warm:["#ffc53d","#ff8a3d"],flat:["#19d3a2","#2ec5ff"],climb:["#ff3d6e","#ff9a3c"],sprint:["#b66dff","#ff5ad1"],
+  hill:["#ff9a3c","#ffc53d"],rec:["#2ec5ff","#5b7cff"],cool:["#ffc53d","#ff8a3d"]};
+const hexA=(h,a)=>"rgba("+parseInt(h.slice(1,3),16)+","+parseInt(h.slice(3,5),16)+","+parseInt(h.slice(5,7),16)+","+a+")";
+const LS="bici_v1";
+let S={};try{S=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
+S.hist=S.hist||[]; if(S.voice===undefined)S.voice=true; if(S.lv===undefined)S.lv=null;
+const save=()=>localStorage.setItem(LS,JSON.stringify(S));
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+pad(s%60)};
+const durTxt=s=>s%60?Math.floor(s/60)+"'"+pad(s%60)+'"':(s/60)+"'";
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const itDate=(s,o)=>new Date(s+"T12:00").toLocaleDateString("it-IT",o||{weekday:"long",day:"numeric",month:"long"});
+const isScarico=d=>SCARICO.some(w=>d>=w[0]&&d<=w[1]);
+function setGrad(k){const g=COL[k],r=document.documentElement.style;
+  r.setProperty("--g1",g[0]);r.setProperty("--g2",g[1]);r.setProperty("--g1a",hexA(g[0],.30));r.setProperty("--g2a",hexA(g[1],.22));
+  $("rg1").setAttribute("stop-color",g[0]);$("rg2").setAttribute("stop-color",g[1])}
+
+function buildSteps(giri){
+  const st=[
+    {k:"warm",name:"Riscaldamento",desc:"Leggera, sciolto",cad:"80–85",lv:[-3,-3],rl:"leggera",dur:300},
+    {k:"warm",name:"Riscaldamento",desc:"Sali piano verso media",cad:"85–90",lv:[-1,0],rl:"verso media",dur:300}
+  ];
+  for(let g=1;g<=giri;g++) ROUND.forEach(r=>st.push(Object.assign({},r,{rep:g,of:giri})));
+  st.push({k:"cool",name:"Defaticamento",desc:"Leggera, scendi piano",cad:"85",lv:[-3,-3],rl:"leggera",dur:300});
+  st.push({k:"cool",name:"Defaticamento",desc:"Leggerissima",cad:"come vuoi",lv:[-4,-4],rl:"leggerissima",dur:180});
+  return st;
+}
+const lvNum=(s,base)=>{if(base==null)return null;const a=Math.max(1,base+s.lv[0]),b=Math.max(1,base+s.lv[1]);return a===b?String(a):a+"–"+b};
+const tlHtml=(st,c)=>st.map((s,i)=>'<i class="'+s.k+(c!==undefined?(i<c?" done":i===c?" cur":""):"")+'" style="flex:'+s.dur+'"></i>').join("");
+const giriDefault=()=>isScarico(ymd(new Date()))?2:3;
+let giri=giriDefault();
+
+/* ===== Home ===== */
+function renderHome(){
+  setGrad("flat");
+  const t=ymd(new Date()), st=buildSteps(giri), tot=st.reduce((a,s)=>a+s.dur,0);
+  const td=new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});
+  $("today").textContent=td.charAt(0).toUpperCase()+td.slice(1);
+  $("hChips").innerHTML=isScarico(t)?'<span class="chip sc">Settimana di scarico</span>':'';
+  $("hBig").innerHTML=giri+' × 9\'<small>giri</small>';
+  $("hTl").innerHTML=tlHtml(st);
+  $("sTot").textContent=Math.round(tot/60);
+  const li=(s)=>{const n=lvNum(s,S.lv);return '<li><span class="dt" style="background:'+COL[s.k][0]+'"></span><span><b>'+s.name+'</b> · '+
+    (n?'livello <b>'+n+'</b>':s.rl)+' · <b>'+s.cad+'</b>'+(s.cad==="come vuoi"?"":" pedalate")+'</span><span class="t num">'+durTxt(s.dur)+'</span></li>'};
+  $("steps").innerHTML=ROUND.map(li).join("")+
+    '<li style="color:var(--muted);font-size:13.5px">Prima: 10\' di riscaldamento. Dopo l\'ultimo giro: 8\' leggeri. Sempre seduto, sotto 144.</li>';
+  $("gV").textContent=giri+(giri===3?" (45')":giri===2?" (36')":"");
+  $("lvV").textContent=S.lv==null?"—":S.lv;
+  $("lvNote").textContent=S.lv==null?"Mettilo dopo la prima volta: l'app calcola salite e recuperi":"Salita "+lvNum(ROUND[1],S.lv)+", volata "+lvNum(ROUND[2],S.lv)+", salita dolce "+lvNum(ROUND[3],S.lv);
+  $("voice").checked=S.voice;
+  renderHist();renderResume();
+}
+function renderHist(){
+  if(!S.hist.length){$("hist").innerHTML='<div class="note">Qui compariranno le tue sedute.</div>';return}
+  S.hist.forEach((h,i)=>h._i=i);
+  $("hist").innerHTML=S.hist.slice().reverse().map(h=>
+    '<button class="h" data-h="'+h._i+'"><div><b>'+itDate(h.date,{weekday:"short",day:"numeric",month:"short"})+'</b> · '+h.done+'/'+h.giri+' giri · '+h.min+' min</div>'+
+    '<span class="num">'+(h.avg?'media '+h.avg+' · max '+h.max:'')+'</span></button>').join("");
+  document.querySelectorAll("#hist button.h").forEach(b=>b.onclick=()=>showSummary(S.hist[+b.dataset.h],true));
+}
+document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{giri=Math.min(4,Math.max(1,giri+(+b.dataset.g)));renderHome()});
+document.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{
+  S.lv=S.lv==null?(+b.dataset.lv>0?8:null):Math.min(25,Math.max(4,S.lv+(+b.dataset.lv)));save();
+  if(run.on){paint(true);const n=lvNum(cur(),S.lv);n&&say("Livello "+n.replace("–"," "))}else renderHome();
+});
+$("voice").onchange=e=>{S.voice=e.target.checked;save()};
+
+/* ===== Fascia cardio (Web Bluetooth, servizio standard frequenza cardiaca) ===== */
+let hr=null, hrAt=0, dev=null, wantHr=false;
+const SIM=/[?&]sim=1/.test(location.search);
+function setHrState(t,cls){$("hrState").textContent=t;$("btnHr").className="pill "+(cls||"")}
+async function connectHr(){
+  if(!navigator.bluetooth){setHrState("Bluetooth assente","warn");
+    $("hrNote").style.display="";$("hrNote").textContent="Apri questa pagina con Chrome su Android, con Bluetooth e posizione attivi. Il timer funziona comunque.";return}
+  try{
+    const d=await navigator.bluetooth.requestDevice({filters:[{services:["heart_rate"]}]});
+    if(dev){dev.removeEventListener("gattserverdisconnected",onDisc);if(dev!==d){try{dev.gatt.disconnect()}catch(e){}}}
+    dev=d; wantHr=true; dev.addEventListener("gattserverdisconnected",onDisc);
+    if(dev.gatt.connected){setHrState((dev.name||"Fascia").replace(/^Polar /,""),"on");return}
+    await gattConnect();
+  }catch(e){
+    if(e.name==="NotFoundError")return;
+    setHrState("Non collegata","warn");$("hrNote").style.display="";
+    $("hrNote").textContent="Non si collega ("+e.message+"). Se la H9 è collegata all'orologio o alla bici, scollegala da lì e riprova.";
+  }
+}
+async function gattConnect(){
+  setHrState("Collego…");
+  const srv=await dev.gatt.connect();
+  const ch=await (await srv.getPrimaryService("heart_rate")).getCharacteristic("heart_rate_measurement");
+  ch.addEventListener("characteristicvaluechanged",e=>{
+    const v=e.target.value, f=v.getUint8(0);
+    hr=(f&1)?v.getUint16(1,true):v.getUint8(1); hrAt=Date.now();
+  });
+  await ch.startNotifications();
+  setHrState((dev.name||"Fascia").replace(/^Polar /,""),"on");$("hrNote").style.display="none";
+}
+let reconnecting=false;
+async function onDisc(){
+  if(reconnecting)return; reconnecting=true;
+  try{await reconnectLoop()}finally{reconnecting=false}
+}
+async function reconnectLoop(){
+  hr=null; setHrState("Ricollego…","warn");
+  for(let i=0;i<6&&wantHr;i++){
+    await new Promise(r=>setTimeout(r,1500*(i+1)));
+    try{await gattConnect();return}catch(e){}
+  }
+  setHrState("Scollegata","warn");
+}
+$("btnHr").onclick=connectHr;
+if(SIM){ // prova senza fascia: ?sim=1
+  setHrState("Simulata","on");
+  const TG={warm:112,flat:132,climb:147,sprint:138,hill:138,rec:124,cool:110};
+  setInterval(()=>{const s=run.on?run.steps[run.i]:null;const tg=s?TG[s.k]:95;
+    hr=Math.round((hr||95)+(tg-(hr||95))*0.12+(Math.random()*4-2)); hrAt=Date.now()},1000);
+}
+const liveHr=()=>(hr&&Date.now()-hrAt<5000)?hr:null;
+
+/* ===== Schermo sempre acceso ===== */
+let lock=null;
+async function wake(){try{if("wakeLock" in navigator&&document.visibilityState==="visible"){lock=await navigator.wakeLock.request("screen")}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(run.on&&document.visibilityState==="visible")wake()});
+
+/* ===== Suoni, vibrazione, voce ===== */
+let ac=null;
+function beep(f,ms,vol){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type="square";
+  g.gain.value=vol||0.25;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+ms/1000)}catch(e){}}
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function say(t){if(!S.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="it-IT";u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
+const cadSay=c=>c==="come vuoi"?"pedala come vuoi":c.replace("–"," ")+" pedalate";
+const resSay=s=>{const n=lvNum(s,S.lv);return n?"livello "+n.replace("–"," "):s.rl.replace("+","più ").replace("–"," ")};
+
+/* ===== Seduta ===== */
+const run={on:false};
+function start(){
+  if(S.live){delete S.live;save()}
+  Object.assign(run,{on:true,giri,steps:buildSteps(giri),i:0,stepStart:Date.now(),extra:0,paused:false,pauseAt:0,
+    t0:Date.now(),pausedTot:0,samples:[],lastBeep:-1,pre:false,hiSince:0,hiWarned:false,lvStart:S.lv});
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen({navigationUI:"hide"});r&&r.catch&&r.catch(()=>{})}catch(e){}
+  wake();
+  $("home").style.display="none";$("run").classList.add("on");
+  announce();
+  run.tick=setInterval(tick,250);tick();
+}
+const cur=()=>run.steps[run.i];
+const elapsed=()=>((run.paused?run.pauseAt:Date.now())-run.stepStart)/1000;
+function announce(){
+  const s=cur(), hard=s.k==="climb"||s.k==="sprint";
+  beep(hard?1100:700,350,0.35);vib(hard?[300,100,300]:[400]);
+  say(s.name+(s.rep&&s.k==="flat"?", giro "+s.rep+" di "+s.of:"")+". "+resSay(s)+", "+cadSay(s.cad)+".");
+  paint(true);
+}
+function endStep(){
+  run.extra=0;
+  run.i++;run.stepStart=Date.now();run.lastBeep=-1;run.pre=false;
+  if(run.i>=run.steps.length){finish();return}
+  announce();
+}
+function tick(){
+  if(!run.on)return;
+  const s=cur(), left=s.dur+run.extra-elapsed(), h=liveHr();
+  if(!run.paused&&h){const tt=Math.floor(totSec());
+    if(!run.samples.length||run.samples[run.samples.length-1].t!==tt) run.samples.push({t:tt,i:run.i,hr:h})}
+  if(Date.now()-(run.lastSave||0)>3000)saveLive();
+  if(!run.paused){
+    const sec=Math.ceil(left), nx=run.steps[run.i+1];
+    if(!run.pre&&sec===10&&nx&&s.dur>=60){run.pre=true;say("Tra dieci secondi "+nx.name.toLowerCase())}
+    if(sec<=3&&sec>=1&&run.lastBeep!==sec){run.lastBeep=sec;beep(880,120,0.25);vib(80)}
+    if(left<=0){endStep();return}
+  }
+  paint(false);
+}
+function paint(full){
+  const s=cur(), dur=s.dur+run.extra, e=elapsed(), left=Math.max(0,dur-e);
+  if(full){
+    setGrad(s.k);
+    $("phN").textContent=s.name;
+    $("cadV").textContent=s.cad;
+    $("cadV").style.fontSize=s.cad.length>6?"min(10vw,6vh)":"";
+    const n=lvNum(s,S.lv);
+    $("resV").textContent=n?"Liv "+n:s.rl;
+    $("resU").textContent=n?s.rl:"";
+    $("rep").textContent=s.rep?(s.rep+"/"+s.of):"–";
+    const nx=run.steps[run.i+1];
+    $("nxt").innerHTML=nx?("<span>Poi <b>"+nx.name.toLowerCase()+" "+durTxt(nx.dur)+"</b></span><span><b>"+nx.cad+"</b>"+(nx.cad==="come vuoi"?"":" ped.")+" · "+(lvNum(nx,S.lv)?"liv "+lvNum(nx,S.lv):nx.rl)+"</span>"):"<span><b>Ultimo tratto</b></span>";
+    $("rTl").innerHTML=tlHtml(run.steps,run.i);
+    $("cPause").textContent=run.paused?"Riprendi":"Pausa";
+  }
+  $("clk").textContent=fmt(Math.ceil(left));
+  $("prg").setAttribute("stroke-dashoffset",(565.49*(1-Math.min(1,e/dur))).toFixed(1));
+  $("tot").textContent=fmt(totSec());
+  const h=liveHr(), el=$("hr"), al=$("alr"), gm=$("gm");
+  el.textContent=h||"--";
+  $("hrLab").textContent=h?"battiti":(dev||SIM?"in attesa…":"senza fascia");
+  let c="var(--ink)";
+  if(h){
+    if(h>CAP)c="var(--bad)";else if(h>ZONE[1])c="var(--hot)";else if(h>=ZONE[0])c="var(--ok)";
+    gm.style.opacity=1;gm.style.left=Math.max(0,Math.min(100,(h-GMIN)/(GMAX-GMIN)*100))+"%";
+    $("heart").style.animationDuration=(60/h).toFixed(2)+"s";
+  } else gm.style.opacity=0;
+  el.style.color=c;
+  // tetto 144: avviso solo se resta sopra per più di 30 secondi di fila
+  const now=Date.now();
+  if(h&&h>CAP&&!run.paused){ if(!run.hiSince)run.hiSince=now }
+  else if(!h||h<=CAP-2){ run.hiSince=0; run.hiWarned=false }
+  const hiFor=run.hiSince?(now-run.hiSince)/1000:0;
+  $("gTxt").textContent=hiFor>0?"sopra "+CAP+" da "+Math.floor(hiFor)+'"':"";
+  if(hiFor>=CAP_SEC){
+    al.textContent="SOPRA "+CAP+" · TOGLI UN LIVELLO";al.classList.add("on");
+    if(!run.hiWarned){run.hiWarned=true;beep(300,500,0.4);vib([500,150,500]);say("Sopra centoquarantaquattro da trenta secondi. Togli un livello.")}
+  } else al.classList.remove("on");
+}
+$("cPause").onclick=()=>{
+  if(run.paused){const d=Date.now()-run.pauseAt;run.stepStart+=d;run.pausedTot+=d;run.paused=false}
+  else{run.paused=true;run.pauseAt=Date.now()}
+  paint(true);
+};
+$("cSkip").onclick=()=>{if(run.paused)$("cPause").onclick();run.extra=0;run.stepStart=Date.now()-cur().dur*1000;tick()};
+let stopArm=0;
+$("cStop").onclick=()=>{ // doppio tocco entro 3" per chiudere
+  if(Date.now()-stopArm<3000){finish();return}
+  stopArm=Date.now();$("cStop").textContent="Sicuro?";setTimeout(()=>{$("cStop").textContent="Fine"},3000);
+};
+
+function chartSvg(samples,steps){
+  if(samples.length<2)return '<text x="170" y="80" fill="#8b90a0" font-size="13" text-anchor="middle">Nessun battito registrato</text>';
+  const W=340,H=150,T=samples[samples.length-1].t||1,lo=80,hi=170;
+  const x=t=>+(t/T*W).toFixed(1), y=v=>+(H-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*H).toFixed(1);
+  let bands="";
+  samples.forEach((s,i)=>{const k=(steps[s.i]||{}).k;if((k==="climb"||k==="sprint")&&(i===0||samples[i-1].i!==s.i)){
+    const end=samples.filter(z=>z.i===s.i).pop().t;bands+='<rect x="'+x(s.t)+'" y="0" width="'+Math.max(1,x(end)-x(s.t))+'" height="'+H+'" fill="'+COL[k][0]+'" opacity=".14"/>'}});
+  const pts=samples.map(s=>x(s.t)+","+y(s.hr)).join(" ");
+  return '<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3d6e"/><stop offset="1" stop-color="#2ec5ff"/></linearGradient></defs>'+bands+
+    '<rect x="0" y="'+y(ZONE[1])+'" width="'+W+'" height="'+(y(ZONE[0])-y(ZONE[1]))+'" fill="#3ee08f" opacity=".18"/>'+
+    '<line x1="0" x2="'+W+'" y1="'+y(CAP)+'" y2="'+y(CAP)+'" stroke="#ff3b4e" stroke-dasharray="4 4" stroke-width="1"/>'+
+    '<polyline points="'+pts+'" fill="none" stroke="url(#cg)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
+}
+const packS=a=>a.map(x=>[x.t,x.i,x.hr]);
+const unpackS=a=>(a||[]).map(x=>({t:x[0],i:x[1],hr:x[2]}));
+function totSec(){return ((run.paused?run.pauseAt:Date.now())-run.t0-run.pausedTot)/1000}
+function saveLive(){
+  if(!run.on)return; run.lastSave=Date.now();
+  S.live={giri:run.giri,i:run.i,el:elapsed(),tot:totSec(),extra:run.extra,samples:packS(run.samples),lvStart:run.lvStart,savedAt:Date.now()};
+  save();
+}
+window.addEventListener("pagehide",saveLive);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveLive()});
+function restoreLive(L){
+  const now=Date.now();
+  Object.assign(run,{on:true,giri:L.giri,steps:buildSteps(L.giri),i:L.i,stepStart:now-L.el*1000,extra:L.extra||0,
+    paused:true,pauseAt:now,t0:now-L.tot*1000,pausedTot:0,samples:unpackS(L.samples),
+    lastBeep:-1,pre:false,hiSince:0,hiWarned:false,lvStart:L.lvStart===undefined?S.lv:L.lvStart});
+}
+const giriFatti=(steps,i)=>steps.slice(0,i).filter(s=>s.k==="rec"&&s.rep).length;
+function renderResume(){
+  const L=S.live;
+  if(!L){$("resume").style.display="none";return}
+  const at=new Date(L.savedAt);
+  $("resTxt").innerHTML="<b>"+itDate(ymd(at))+" alle "+pad(at.getHours())+":"+pad(at.getMinutes())+"</b> · "+
+    giriFatti(buildSteps(L.giri),L.i)+"/"+L.giri+" giri fatti · "+fmt(L.tot)+" di seduta. Riprendi da dove eri (parte in pausa) oppure chiudi e salva quello che hai fatto.";
+  $("resume").style.display="";
+}
+$("btnResume").onclick=()=>{
+  restoreLive(S.live);
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  wake();
+  $("home").style.display="none";$("run").classList.add("on");
+  paint(true);run.tick=setInterval(tick,250);
+};
+$("btnSaveLive").onclick=()=>{restoreLive(S.live);finish(true)};
+
+function finish(silent){
+  clearInterval(run.tick);run.on=false;
+  try{lock&&lock.release()}catch(e){} lock=null;
+  try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}
+  if(!silent)say("Fine allenamento. Grande!");
+  const all=run.samples.map(x=>x.hr);
+  const rec={date:ymd(new Date(run.t0)),giri:run.giri,done:giriFatti(run.steps,Math.min(run.i,run.steps.length)),
+    full:run.i>=run.steps.length,lv:run.lvStart,lvEnd:S.lv,
+    avg:all.length?Math.round(all.reduce((a,b)=>a+b,0)/all.length):null,
+    max:all.length?Math.max(...all):null,min:Math.round(totSec()/60),samples:packS(run.samples)};
+  S.hist.push(rec); delete S.live; save();
+  showSummary(rec,false);
+}
+function zones(a){const o={lo:0,in:0,hi:0,cap:0};a.forEach(x=>{if(x.hr<ZONE[0])o.lo++;else if(x.hr<=ZONE[1])o.in++;else if(x.hr<=CAP)o.hi++;else o.cap++});return o}
+function longestCap(a){let best=0,run0=null,prev=null;a.forEach(x=>{if(x.hr>CAP){if(run0===null||x.t-prev>2)run0=x.t;best=Math.max(best,x.t-run0+1)}else run0=null;prev=x.t});return best}
+const mmss=s=>s>=60?Math.floor(s/60)+"'"+pad(s%60)+'"':s+'"';
+function seriesTxt(steps,samples){
+  if(!samples.length)return "";
+  const ids=[...new Set(samples.map(x=>x.i))].sort((a,b)=>a-b);
+  return "\nBATTITO OGNI 5 s (media) per tratto:\n"+ids.map(i=>{
+    const a=samples.filter(x=>x.i===i), t0=a[0].t, b={};
+    a.forEach(x=>{const k=Math.floor((x.t-t0)/5);(b[k]=b[k]||[]).push(x.hr)});
+    const s0=steps[i]||{name:"?"};
+    return s0.name+(s0.rep?" g"+s0.rep:"")+": "+Object.keys(b).sort((x,y)=>x-y).map(k=>Math.round(b[k].reduce((p,q)=>p+q,0)/b[k].length)).join(" ");
+  }).join("\n");
+}
+function showSummary(rec,fromHist){
+  const samples=unpackS(rec.samples), steps=buildSteps(rec.giri), Z=zones(samples), n=samples.length||1, lc=longestCap(samples);
+  const lvTxt=rec.lv==null?"non segnato":(rec.lvEnd!=null&&rec.lvEnd!==rec.lv?rec.lv+" → "+rec.lvEnd:String(rec.lv));
+  // tabella per tipo di tratto
+  const kinds=[["warm","Riscaldamento"],["flat","Pianura"],["climb","Salita"],["sprint","Volata"],["hill","Salita dolce"],["rec","Recupero"],["cool","Defaticamento"]];
+  const byK=kinds.map(([k,l])=>{const a=samples.filter(x=>(steps[x.i]||{}).k===k).map(x=>x.hr);return {l,avg:a.length?Math.round(a.reduce((p,q)=>p+q,0)/a.length):null,max:a.length?Math.max(...a):null}}).filter(r=>r.avg);
+  // per giro
+  const perG=[];for(let g=1;g<=rec.giri;g++){const a=samples.filter(x=>(steps[x.i]||{}).rep===g).map(x=>x.hr);if(a.length)perG.push({g,avg:Math.round(a.reduce((p,q)=>p+q,0)/a.length),max:Math.max(...a)})}
+  const gAll=samples.filter(x=>(steps[x.i]||{}).rep).map(x=>x.hr), gAvg=gAll.length?Math.round(gAll.reduce((p,q)=>p+q,0)/gAll.length):null;
+  let adv,warn=false;
+  if(!samples.length){adv="Senza battito registrato non posso consigliarti il livello.";warn=true}
+  else if(lc>=CAP_SEC||Z.cap>90){adv="Troppo tempo sopra "+CAP+" (tratto più lungo "+mmss(lc)+"): la prossima volta"+(rec.lvEnd!=null?" parti dal livello "+Math.max(4,rec.lvEnd-1)+" in pianura.":" abbassa di un livello la pianura.");warn=true}
+  else if(gAvg&&gAvg<ZONE[0]&&rec.done===rec.giri)adv="Media dei giri "+gAvg+", sotto "+ZONE[0]+": la prossima volta"+(rec.lvEnd!=null?" prova il livello "+(rec.lvEnd+1)+" in pianura.":" alza di un livello la pianura.");
+  else adv="Livello giusto"+(rec.lvEnd!=null?": tieni "+rec.lvEnd+" in pianura":"")+" anche la prossima volta.";
+  const k=(v,l)=>'<div class="stat"><b class="num">'+v+'</b><span>'+l+'</span></div>';
+  $("kpi").innerHTML=k(rec.done+"/"+rec.giri,"giri")+k(rec.min,"minuti")+k(rec.max||"–","battito max");
+  $("chart").innerHTML=chartSvg(samples,steps);
+  const pc=v=>Math.round(v/n*100)+"%";
+  $("sumBody").innerHTML=(samples.length?
+    '<div class="lbl">Tempo nelle zone</div><table style="margin-top:6px"><tr><th></th><th>&lt;125</th><th style="color:var(--ok)">125–140</th><th style="color:var(--hot)">141–144</th><th style="color:var(--bad)">&gt;144</th></tr>'+
+    '<tr class="num"><td><b>Tempo</b></td><td>'+mmss(Z.lo)+'</td><td><b>'+mmss(Z.in)+'</b></td><td>'+mmss(Z.hi)+'</td><td>'+mmss(Z.cap)+'</td></tr>'+
+    '<tr class="num"><td><b>%</b></td><td>'+pc(Z.lo)+'</td><td><b>'+pc(Z.in)+'</b></td><td>'+pc(Z.hi)+'</td><td>'+pc(Z.cap)+'</td></tr></table>'+
+    '<p class="note">Tratto più lungo sopra '+CAP+': '+mmss(lc)+'.</p>'+
+    '<div class="lbl" style="margin-top:16px">Per tratto</div><table style="margin-top:6px"><tr><th>Tratto</th><th>Media</th><th>Max</th></tr>'+
+    byK.map(r=>'<tr class="num"><td>'+r.l+'</td><td>'+r.avg+'</td><td>'+r.max+'</td></tr>').join("")+'</table>'+
+    (perG.length?'<div class="lbl" style="margin-top:16px">Per giro</div><table style="margin-top:6px"><tr><th>Giro</th><th>Media</th><th>Max</th></tr>'+
+      perG.map(r=>'<tr class="num"><td><b>'+r.g+'</b></td><td>'+r.avg+'</td><td>'+r.max+'</td></tr>').join("")+'</table>':'')
+    :'<p class="note">Nessun battito registrato.</p>')+
+    '<p class="note">Livello pianura: '+lvTxt+'.</p>'+
+    (rec.full===false?'<p class="note warnt" style="margin:8px 0 0">Seduta chiusa prima della fine.</p>':'')+
+    '<div class="adv'+(warn?" w":"")+'">'+adv+'</div>';
+  $("sumSub").textContent=itDate(rec.date)+" · bici in palestra · "+rec.giri+" giri";
+  $("sumHead").textContent=fromHist?"La seduta":"Fatto 💪";
+  $("sumTxt").value="BICI INDOOR "+rec.date+": "+rec.done+"/"+rec.giri+" giri da 9' (pianura 3' 90 rpm, salita 2' 70-75, volata 1' 100-105, salita dolce 2' 80, rec 1'), tutto seduto, "+
+    rec.min+" min totali, livello pianura "+lvTxt+", FC media "+(rec.avg||"-")+", max "+(rec.max||"-")+(rec.full===false?", interrotta prima della fine":"")+"\n"+
+    (samples.length?"Zone: <125 "+Z.lo+" s, 125-140 "+Z.in+" s, 141-144 "+Z.hi+" s, >144 "+Z.cap+" s (tratto più lungo >144: "+lc+" s)\n"+
+      byK.map(r=>r.l+": media "+r.avg+", max "+r.max).join("; ")+
+      (perG.length?"\n"+perG.map(r=>"Giro "+r.g+": media "+r.avg+", max "+r.max).join("; "):""):"Nessun battito registrato")+
+    seriesTxt(steps,samples);
+  $("run").classList.remove("on");$("home").style.display="none";$("sum").classList.add("on");setGrad("rec");window.scrollTo(0,0);
+}
+$("btnCopy").onclick=async()=>{const t=$("sumTxt");try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand("copy")}$("btnCopy").textContent="Copiato ✓"};
+$("btnBack").onclick=()=>{$("sum").classList.remove("on");$("home").style.display="";$("btnCopy").textContent="Copia";renderHome();window.scrollTo(0,0)};
+$("btnStart").onclick=start;
+renderHome();
+</script>
+</body>
+</html>
