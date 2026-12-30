@@ -100,6 +100,10 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 .hist .h{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
 .hist .h:first-child{border-top:none}
 .hist .h span{color:var(--muted);white-space:nowrap}
+.hist button.h{width:100%;background:none;border:none;border-top:1px solid var(--line);text-align:left;font-size:14px;align-items:center;padding:12px 0}
+.hist button.h:first-child{border-top:none}
+.hist button.h::after{content:"›";font-size:22px;color:var(--muted);margin-left:4px}
+.resume{border-color:var(--hot)}
 
 /* ---------- RUN ---------- */
 #run{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));
@@ -181,6 +185,12 @@ textarea{width:100%;min-height:110px;background:rgba(0,0,0,.35);color:var(--ink)
   </div>
   <p class="note warnt" id="hrNote" style="display:none"></p>
 
+  <div class="card resume" id="resume" style="display:none">
+    <div class="lbl" style="color:var(--hot)">Seduta interrotta</div>
+    <div id="resTxt" style="margin:6px 0 12px;font-size:15px"></div>
+    <div class="rowb" style="justify-content:flex-start;gap:8px"><button class="btnc" id="btnResume" style="background:linear-gradient(100deg,var(--fast1),var(--fast2));color:#fff;border:none">Riprendi</button><button class="btnc" id="btnSaveLive">Chiudi e salva</button></div>
+  </div>
+
   <div class="card hero">
     <div class="when"><span class="lbl" id="hWhen"></span><span id="hChips"></span></div>
     <div class="big num" id="hBig"></div>
@@ -193,6 +203,11 @@ textarea{width:100%;min-height:110px;background:rgba(0,0,0,.35);color:var(--ink)
     </div>
     <div class="lbl">Il piano · mercoledì</div>
     <div class="path" id="path"></div>
+  </div>
+
+  <div class="card">
+    <div class="rowb"><div class="lbl">Storico</div><span class="note" style="margin:0">tocca una seduta per aprirla</span></div>
+    <div class="hist" id="hist"></div>
   </div>
 
   <div class="card">
@@ -215,16 +230,12 @@ textarea{width:100%;min-height:110px;background:rgba(0,0,0,.35);color:var(--ink)
   <button class="go" id="btnStart">START</button>
   <p class="safety">Tetto 162: se lo superi, scendi di 0,5 km/h. Dolore al petto, giramenti o battito irregolare: fermati subito.</p>
 
-  <div class="card">
-    <div class="lbl">Storico</div>
-    <div class="hist" id="hist"></div>
-  </div>
 </div>
 
 <!-- ================= SUMMARY ================= -->
 <div class="wrap" id="sum">
   <div class="lbl" id="sumSub"></div>
-  <div class="sumhead">Fatto 💪</div>
+  <div class="sumhead" id="sumHead">Fatto 💪</div>
   <div class="kpi" id="kpi"></div>
   <div class="card">
     <div class="lbl">Battito durante la seduta</div>
@@ -285,12 +296,12 @@ textarea{width:100%;min-height:110px;background:rgba(0,0,0,.35);color:var(--ink)
 const PLAN=[
   {d:"2026-12-30",n:6,on:60,off:90},
   {d:"2027-01-06",n:8,on:60,off:90},
-  {d:"2027-01-13",n:4,on:60,off:90,sc:1},
-  {d:"2027-01-20",n:6,on:120,off:120},
+  {d:"2027-01-13",n:6,on:120,off:120},
+  {d:"2027-01-20",n:4,on:60,off:90,sc:1},
   {d:"2027-01-27",n:8,on:120,off:120},
   {d:"2027-02-03",n:8,on:120,off:120},
-  {d:"2027-02-10",n:4,on:60,off:90,sc:1},
-  {d:"2027-02-17",n:5,on:180,off:120}
+  {d:"2027-02-10",n:5,on:180,off:120},
+  {d:"2027-02-17",n:4,on:60,off:90,sc:1}
 ];
 const RANGE=[153,160], CAP=162, REC_OK=135, GMIN=100, GMAX=175;
 const GRAD={warm:["#ffc53d","#ff8a3d","rgba(255,197,61,.26)","rgba(255,138,61,.18)"],
@@ -355,13 +366,15 @@ function renderHome(){
     '<li style="color:var(--muted);font-size:13.5px">Pendenza 0% · range '+RANGE[0]+'–'+RANGE[1]+' a fine ripetuta · nelle prime puoi restare sotto, non accelerare per arrivarci</li>';
   $("spV").textContent=kmh(S.speed)+" km/h";
   $("voice").checked=S.voice;
-  renderHist();
+  renderHist();renderResume();
 }
 function renderHist(){
   if(!S.hist.length){$("hist").innerHTML='<div class="note">Qui compariranno le tue sedute.</div>';return}
-  $("hist").innerHTML=S.hist.slice().reverse().slice(0,12).map(h=>
-    '<div class="h"><div><b>'+itDate(h.date,{weekday:"short",day:"numeric",month:"short"})+'</b> · '+h.done+'/'+h.n+' × '+durTxt(h.on)+' a '+kmh(h.speed)+'</div>'+
-    '<span class="num">'+(h.avgEnd?'fine '+h.avgEnd+' · max '+h.max:h.min+' min')+'</span></div>').join("");
+  S.hist.forEach((h,i)=>h._i=i);
+  $("hist").innerHTML=S.hist.slice().reverse().map(h=>
+    '<button class="h" data-h="'+h._i+'"><div><b>'+itDate(h.date,{weekday:"short",day:"numeric",month:"short"})+'</b> · '+h.done+'/'+h.n+' × '+durTxt(h.on)+' a '+kmh(h.speed)+'</div>'+
+    '<span class="num">'+(h.avgEnd?'fine '+h.avgEnd+' · max '+h.max:h.min+' min')+'</span></button>').join("");
+  document.querySelectorAll("#hist button.h").forEach(b=>b.onclick=()=>showSummary(S.hist[+b.dataset.h],true));
 }
 document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{
   S.speed=Math.min(16,Math.max(6,Math.round((S.speed+parseFloat(b.dataset.sp))*10)/10));save();
@@ -437,6 +450,7 @@ const spSay=sp=>sp.replace("–"," ").replace(/,5/g," e mezzo");
 /* ===== Seduta ===== */
 const run={on:false};
 function start(){
+  if(S.live){delete S.live;save()}
   const p=PLAN[selIdx];
   Object.assign(run,{on:true,p,steps:buildSteps(p),i:0,stepStart:Date.now(),extra:0,paused:false,pauseAt:0,
     t0:Date.now(),pausedTot:0,samples:[],reps:[],ext:0,lastBeep:-1,capWarned:false,speedStart:S.speed});
@@ -463,7 +477,7 @@ function endStep(){
   const s=cur(), e=elapsed(), h=liveHr();
   if(s.k==="fast"){
     const sm=run.samples.filter(x=>x.i===run.i).map(x=>x.hr);
-    run.reps.push({rep:s.rep,speed:S.speed,end:h,max:sm.length?Math.max(...sm):null,
+    run.reps.push({si:run.i,rep:s.rep,speed:S.speed,end:h,max:sm.length?Math.max(...sm):null,
       avg:sm.length?Math.round(sm.reduce((a,b)=>a+b,0)/sm.length):null,sec:Math.round(e)});
   }
   // recupero: se il battito non è sceso sotto 135, allunga 30" (max 2 volte)
@@ -481,6 +495,7 @@ function tick(){
   const s=cur(), left=s.dur+run.extra-elapsed(), h=liveHr();
   if(!run.paused&&h){const tt=Math.floor((Date.now()-run.t0-run.pausedTot)/1000);
     if(!run.samples.length||run.samples[run.samples.length-1].t!==tt) run.samples.push({t:tt,i:run.i,k:s.k,hr:h})}
+  if(Date.now()-(run.lastSave||0)>3000)saveLive();
   if(!run.paused){
     const sec=Math.ceil(left);
     if(sec<=3&&sec>=1&&run.lastBeep!==sec){run.lastBeep=sec;beep(880,120,0.25);vib(80)}
@@ -550,38 +565,104 @@ function chartSvg(samples){
     '<line x1="0" x2="'+W+'" y1="'+y(CAP)+'" y2="'+y(CAP)+'" stroke="#ff3b4e" stroke-dasharray="4 4" stroke-width="1"/>'+
     '<polyline points="'+pts+'" fill="none" stroke="url(#cg)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
 }
-function finish(){
+const KS=["warm","fast","rec","cool"];
+const packS=a=>a.map(x=>[x.t,x.i,KS.indexOf(x.k),x.hr]);
+const unpackS=a=>(a||[]).map(x=>({t:x[0],i:x[1],k:KS[x[2]],hr:x[3]}));
+function totSec(){return ((run.paused?run.pauseAt:Date.now())-run.t0-run.pausedTot)/1000}
+function saveLive(){
+  if(!run.on)return; run.lastSave=Date.now();
+  S.live={pd:run.p.d,i:run.i,el:elapsed(),tot:totSec(),extra:run.extra,ext:run.ext,reps:run.reps,
+    samples:packS(run.samples),speedStart:run.speedStart,savedAt:Date.now()};
+  save();
+}
+window.addEventListener("pagehide",saveLive);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveLive()});
+function restoreLive(L){
+  const p=PLAN.find(q=>q.d===L.pd)||PLAN[selIdx], now=Date.now();
+  Object.assign(run,{on:true,p,steps:buildSteps(p),i:L.i,stepStart:now-L.el*1000,extra:L.extra||0,ext:L.ext||0,
+    paused:true,pauseAt:now,t0:now-L.tot*1000,pausedTot:0,samples:unpackS(L.samples),reps:L.reps||[],
+    lastBeep:-1,capWarned:false,speedStart:L.speedStart||S.speed});
+}
+function renderResume(){
+  const L=S.live;
+  if(!L){$("resume").style.display="none";return}
+  const p=PLAN.find(q=>q.d===L.pd)||{n:"?",on:60};
+  const at=new Date(L.savedAt);
+  $("resTxt").innerHTML="<b>"+itDate(ymd(at),{weekday:"long",day:"numeric",month:"long"})+" alle "+pad(at.getHours())+":"+pad(at.getMinutes())+"</b> · "+
+    (L.reps||[]).length+"/"+p.n+" ripetute fatte · "+fmt(L.tot)+" di seduta. Riprendi da dove eri (parte in pausa) oppure chiudi e salva quello che hai fatto.";
+  $("resume").style.display="";
+}
+$("btnResume").onclick=()=>{
+  restoreLive(S.live);
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  wake();
+  $("home").style.display="none";$("run").classList.add("on");
+  paint(true);run.tick=setInterval(tick,250);
+};
+$("btnSaveLive").onclick=()=>{restoreLive(S.live);finish(true)};
+
+function finish(silent){
   clearInterval(run.tick);run.on=false;
   try{lock&&lock.release()}catch(e){} lock=null;
   try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}
-  say("Fine allenamento. Grande!");
+  if(!silent)say("Fine allenamento. Grande!");
   const p=run.p, reps=run.reps, all=run.samples.map(x=>x.hr);
   const ends=reps.map(r=>r.end).filter(Boolean);
-  const avgEnd=ends.length?Math.round(ends.reduce((a,b)=>a+b,0)/ends.length):null;
-  const max=all.length?Math.max(...all):null;
-  const fastS=run.samples.filter(x=>x.k==="fast");
+  const rec={date:ymd(new Date(run.t0)),plan:p.d,n:p.n,on:p.on,off:p.off,sc:p.sc||0,done:reps.length,
+    full:run.i>=run.steps.length,speed:run.speedStart,speedEnd:S.speed,
+    avgEnd:ends.length?Math.round(ends.reduce((a,b)=>a+b,0)/ends.length):null,
+    max:all.length?Math.max(...all):null,min:Math.round(totSec()/60),reps,samples:packS(run.samples)};
+  S.hist.push(rec); delete S.live; save();
+  showSummary(rec,false);
+}
+function zoneStats(reps,samples){
+  const fastIdx=[...new Set(samples.filter(x=>x.k==="fast").map(x=>x.i))];
+  const z=a=>{const o={lo:0,in:0,hi:0,cap:0,enter:null};if(!a.length)return o;const t0=a[0].t;
+    a.forEach(x=>{if(x.hr<RANGE[0])o.lo++;else if(x.hr<=RANGE[1]){o.in++;if(o.enter===null)o.enter=x.t-t0}else if(x.hr<=CAP)o.hi++;else o.cap++});return o};
+  const per=reps.map((r,j)=>{const si=r.si!==undefined?r.si:fastIdx[j];return z(samples.filter(x=>x.k==="fast"&&x.i===si))});
+  return {per,tot:z(samples.filter(x=>x.k==="fast"))};
+}
+function seriesTxt(rec,samples){
+  if(!samples.length)return "";
+  const st=buildSteps(rec), lab={warm:"Risc",fast:"Veloce",rec:"Rec",cool:"Defat"};
+  const ids=[...new Set(samples.map(x=>x.i))].sort((a,b)=>a-b);
+  return "\nBATTITO OGNI 5 s (media) per tratto:\n"+ids.map(i=>{
+    const a=samples.filter(x=>x.i===i), t0=a[0].t, b={};
+    a.forEach(x=>{const k=Math.floor((x.t-t0)/5);(b[k]=b[k]||[]).push(x.hr)});
+    const s0=st[i]||{k:a[0].k}, name=lab[s0.k]+(s0.rep?" "+s0.rep:"");
+    return name+": "+Object.keys(b).sort((x,y)=>x-y).map(k=>Math.round(b[k].reduce((p,q)=>p+q,0)/b[k].length)).join(" ");
+  }).join("\n");
+}
+function showSummary(rec,fromHist){
+  const reps=rec.reps||[], samples=unpackS(rec.samples), max=rec.max, sp=rec.speedEnd||rec.speed;
+  const Z=zoneStats(reps,samples), hasZ=Z.tot.lo+Z.tot.in+Z.tot.hi+Z.tot.cap>0;
+  const sec=v=>v?v+'"':"–";
+  const ends=reps.map(r=>r.end).filter(Boolean);
+  const fastS=samples.filter(x=>x.k==="fast");
   const inR=fastS.filter(x=>x.hr>=RANGE[0]&&x.hr<=RANGE[1]).length;
-  const totMin=Math.round((Date.now()-run.t0-run.pausedTot)/60000);
-  const today=ymd(new Date());
-  S.hist.push({date:today,plan:p.d,n:p.n,on:p.on,off:p.off,done:reps.length,speed:run.speedStart,speedEnd:S.speed,avgEnd,max,min:totMin,reps});save();
-
   let adv,warn=false;
-  if(!ends.length){adv="Senza battito registrato non posso consigliare la velocità: tieni "+kmh(S.speed)+" km/h.";warn=true}
-  else if(max>CAP){adv="Hai superato "+CAP+": la prossima volta resta a "+kmh(Math.min(S.speed,run.speedStart))+" km/h o scendi di 0,5.";warn=true}
-  else if(Math.max(...ends)<RANGE[1]&&reps.length===p.n) adv="Tutte le ripetute finite sotto "+RANGE[1]+": la prossima volta prova "+kmh(S.speed+0.5)+" km/h.";
-  else adv="Resta a "+kmh(S.speed)+" km/h anche la prossima volta.";
-
+  if(!ends.length){adv="Senza battito registrato non posso consigliare la velocità: tieni "+kmh(sp)+" km/h.";warn=true}
+  else if(max>CAP){adv="Hai superato "+CAP+": la prossima volta resta a "+kmh(Math.min(sp,rec.speed))+" km/h o scendi di 0,5.";warn=true}
+  else if(Math.max(...ends)<RANGE[1]&&reps.length===rec.n) adv="Tutte le ripetute finite sotto "+RANGE[1]+": la prossima volta prova "+kmh(sp+0.5)+" km/h.";
+  else adv="Resta a "+kmh(sp)+" km/h anche la prossima volta.";
   const k=(v,l)=>'<div class="stat"><b class="num">'+v+'</b><span>'+l+'</span></div>';
-  $("kpi").innerHTML=k(reps.length+"/"+p.n,"ripetute")+k(totMin,"minuti")+k(max||"–","battito max");
-  $("chart").innerHTML=chartSvg(run.samples);
-  $("sumBody").innerHTML='<table><tr><th>Rip.</th><th>km/h</th><th>Media</th><th>Max</th><th>Fine</th><th>Fine rec.</th></tr>'+
-    reps.map(r=>'<tr class="num"><td><b>'+r.rep+'</b></td><td>'+kmh(r.speed)+'</td><td>'+(r.avg||"–")+'</td><td>'+(r.max||"–")+'</td><td><b>'+(r.end||"–")+'</b></td><td>'+(r.recEnd||"–")+'</td></tr>').join("")+'</table>'+
+  $("kpi").innerHTML=k(reps.length+"/"+rec.n,"ripetute")+k(rec.min,"minuti")+k(max||"–","battito max");
+  $("chart").innerHTML=chartSvg(samples);
+  $("sumBody").innerHTML=(reps.length?'<table><tr><th>Rip.</th><th>km/h</th><th>Media</th><th>Max</th><th>Fine</th><th>Fine rec.</th></tr>'+
+    reps.map(r=>'<tr class="num"><td><b>'+r.rep+'</b></td><td>'+kmh(r.speed)+'</td><td>'+(r.avg||"–")+'</td><td>'+(r.max||"–")+'</td><td><b>'+(r.end||"–")+'</b></td><td>'+(r.recEnd||"–")+'</td></tr>').join("")+'</table>':'<p class="note">Nessuna ripetuta completata.</p>')+
     (fastS.length?'<p class="note">Nel range '+RANGE[0]+'–'+RANGE[1]+' per il '+Math.round(inR/fastS.length*100)+'% del tempo veloce.</p>':'')+
+    (hasZ?'<div class="lbl" style="margin-top:16px">Tempo a ogni battito (veloce)</div><table style="margin-top:6px"><tr><th>Rip.</th><th>&lt;153</th><th style="color:var(--ok)">153–160</th><th style="color:var(--hot)">161–162</th><th style="color:var(--bad)">&gt;162</th><th>Nel range dopo</th></tr>'+
+      Z.per.map((z,j)=>'<tr class="num"><td><b>'+reps[j].rep+'</b></td><td>'+sec(z.lo)+'</td><td><b>'+sec(z.in)+'</b></td><td>'+sec(z.hi)+'</td><td>'+sec(z.cap)+'</td><td>'+(z.enter===null?"mai":z.enter+'"')+'</td></tr>').join("")+
+      '<tr class="num"><td><b>Tot</b></td><td>'+sec(Z.tot.lo)+'</td><td><b>'+sec(Z.tot.in)+'</b></td><td>'+sec(Z.tot.hi)+'</td><td>'+sec(Z.tot.cap)+'</td><td></td></tr></table>':'')+
+    (rec.full===false?'<p class="note warnt" style="margin:8px 0 0">Seduta chiusa prima della fine.</p>':'')+
     '<div class="adv'+(warn?" w":"")+'">'+adv+'</div>';
-  $("sumSub").textContent=itDate(today)+" · "+p.n+" × "+durTxt(p.on)+(p.sc?" · scarico":"");
-  $("sumTxt").value="RIPETUTE "+today+" (piano "+p.d+"): "+reps.length+"/"+p.n+" x "+durTxt(p.on)+", rec "+durTxt(p.off)+", pendenza 0%, "+totMin+" min totali, FC max "+(max||"-")+"\n"+
-    reps.map(r=>"Rip "+r.rep+": "+kmh(r.speed)+" km/h, FC media "+(r.avg||"-")+", max "+(r.max||"-")+", fine "+(r.end||"-")+", fine recupero "+(r.recEnd||"-")).join("\n");
-  $("run").classList.remove("on");$("sum").classList.add("on");setGrad("rec");window.scrollTo(0,0);
+  $("sumSub").textContent=itDate(rec.date)+" · "+rec.n+" × "+durTxt(rec.on)+(rec.sc?" · scarico":"");
+  $("sumHead").textContent=fromHist?"La seduta":"Fatto 💪";
+  $("sumTxt").value="RIPETUTE "+rec.date+" (piano "+rec.plan+"): "+reps.length+"/"+rec.n+" x "+durTxt(rec.on)+", rec "+durTxt(rec.off)+", pendenza 0%, "+rec.min+" min totali, FC max "+(max||"-")+(rec.full===false?", interrotta prima della fine":"")+"\n"+
+    reps.map((r,j)=>{const z=Z.per[j];return "Rip "+r.rep+": "+kmh(r.speed)+" km/h, FC media "+(r.avg||"-")+", max "+(r.max||"-")+", fine "+(r.end||"-")+", fine recupero "+(r.recEnd||"-")+
+      (hasZ?" | sec <153: "+z.lo+", 153-160: "+z.in+", 161-162: "+z.hi+", >162: "+z.cap+", nel range dopo "+(z.enter===null?"mai":z.enter+" s"):"")}).join("\n")+
+    (hasZ?"\nTotale veloce: <153 "+Z.tot.lo+" s, 153-160 "+Z.tot.in+" s, 161-162 "+Z.tot.hi+" s, >162 "+Z.tot.cap+" s":"")+seriesTxt(rec,samples);
+  $("run").classList.remove("on");$("home").style.display="none";$("sum").classList.add("on");setGrad("rec");window.scrollTo(0,0);
 }
 $("btnCopy").onclick=async()=>{const t=$("sumTxt");try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand("copy")}$("btnCopy").textContent="Copiato ✓"};
 $("btnBack").onclick=()=>{$("sum").classList.remove("on");$("home").style.display="";$("btnCopy").textContent="Copia";renderHome();window.scrollTo(0,0)};
