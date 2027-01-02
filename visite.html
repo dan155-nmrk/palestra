@@ -126,7 +126,9 @@ details summary{cursor:pointer}
           <p class="muted" id="s-calc"></p>
           <label id="l-pace">Kg da perdere a visita<input id="s-pace" type="text" inputmode="decimal"></label>
           <label>Ogni quanto<select id="s-every" onchange="VV.calc()"><option value="7">ogni settimana</option><option value="14">ogni 2 settimane</option></select></label>
-          <label>Prima visita (partenza)<input id="s-first" type="date" onchange="VV.calc()"></label>
+          <label>Prima visita (un giovedì)<input id="s-first" type="date" onchange="VV.calc()"></label>
+          <label>Partenza prima della prima visita: data (facoltativa)<input id="s-sd" type="date" onchange="VV.calc()"></label>
+          <label>Peso di partenza (kg)<input id="s-sk" type="text" inputmode="decimal" placeholder="es. 76,4" onchange="VV.calc()"></label>
           <label class="inl"><input id="s-mid" type="checkbox"> Pesata di controllo facoltativa a metà (il giovedì in mezzo)</label>
           <button class="btn pri" onclick="VV.saveCfg()">Salva impostazioni</button>
           <p class="muted">La scaletta parte dal peso della prima visita. Per ripartire da capo basta mettere una nuova data di partenza. I pesi restano solo su questo telefono: dopo ogni visita tocca "Copia per Claude" e incollalo in chat.</p>
@@ -161,29 +163,32 @@ function wOn(d){for(var i=0;i<WL.length;i++) if(WL[i].date===d) return WL[i]; re
 
 /* ---------- piano ---------- */
 function plan(){
-  var t=today(), first=CFG.first, ev=+CFG.every||14, v0=wOn(first)||wOn(add(first,1));
-  var est=!v0, start;
-  if(v0) start=+v0.value;
+  var t=today(), first=CFG.first, ev=+CFG.every||14, early=!!(CFG.sd&&CFG.sk&&CFG.sd<first);
+  var v0=early?null:(wOn(first)||wOn(add(first,1)));
+  var est=!early&&!v0, start;
+  if(early) start=+CFG.sk;
+  else if(v0) start=+v0.value;
   else { var prev=WL.filter(function(w){return w.date<=t;}); start=prev.length?+prev[prev.length-1].value:null; }
+  var hasEnd=CFG.end&&CFG.end>first;
   if(start===null){
-    var nn=CFG.end&&CFG.end>first?Math.max(1,Math.floor(diff(first,CFG.end)/ev)):20, E=[];
-    for(var k=0;k<=nn;k++) E.push({i:k,date:add(first,k*ev),target:null,w:null,late:false,st:null,mid:null});
-    return {V:E,start:null,est:true,n:nn,pace:null};
+    var nn=hasEnd?Math.max(1,Math.floor(diff(first,CFG.end)/ev)):20, E=[];
+    for(var k=0;k<=nn;k++) E.push({i:k,isStart:k===0,date:add(first,k*ev),target:null,w:null,late:false,st:null,mid:null});
+    return {V:E,start:null,est:true,n:nn,pace:null,early:false};
   }
-  var pace=CFG.pace, n;
-  if(CFG.end&&CFG.end>first){ n=Math.max(1,Math.floor(diff(first,CFG.end)/ev)); pace=Math.max(0,(start-CFG.goal)/n); }
-  else n=Math.max(1,Math.ceil((start-CFG.goal)/pace-1e-9));
+  var base=early?CFG.sd:first, n, perDay;
+  if(hasEnd){ n=Math.max(early?0:1,Math.floor(diff(first,CFG.end)/ev)); perDay=Math.max(0,(start-CFG.goal)/Math.max(1,diff(base,add(first,n*ev)))); }
+  else { perDay=CFG.pace/ev; n=0; while(start-perDay*diff(base,add(first,n*ev))>CFG.goal+1e-9&&n<200) n++; if(!early) n=Math.max(1,n); }
   var V=[];
   for(var i=0;i<=n;i++){
-    var d=add(first,i*ev), tg=Math.max(CFG.goal,start-pace*i);
+    var d=add(first,i*ev), isS=!early&&i===0, tg=Math.max(CFG.goal,start-perDay*diff(base,d));
     var w=wOn(d), late=false;
     if(!w){ w=wOn(add(d,1)); if(w) late=true; }
     var st=null;
-    if(w){ var df=+w.value-tg; st=i===0?'start':(df<=0?'ok':(df<=TOL?'quasi':'no')); }
+    if(w){ var df=+w.value-tg; st=isS?'start':(df<=0?'ok':(df<=TOL?'quasi':'no')); }
     var mid=CFG.mid&&ev===14&&i<n?wOn(add(d,7)):null;
-    V.push({i:i,date:d,target:Math.round(tg*10)/10,w:w,late:late,st:st,mid:mid});
+    V.push({i:i,isStart:isS,date:d,target:Math.round(tg*10)/10,w:w,late:late,st:st,mid:mid});
   }
-  return {V:V,start:start,est:est,n:n,pace:pace};
+  return {V:V,start:start,est:est,n:n,pace:perDay*ev,early:early,base:base};
 }
 
 /* ---------- rendering ---------- */
@@ -225,11 +230,11 @@ function renderOggi(p){
 
   if(vis&&!vis.w){
     h='<h2>Oggi hai la visita</h2>'+
-      '<p class="big">'+(vis.i===0||vis.target===null?'Partenza':n1(vis.target)+'<small> kg</small>')+'</p>'+
-      '<p class="muted">'+(vis.i===0?'Pesati a digiuno, dopo il bagno, senza vestiti. Questo peso diventa il punto di partenza della scaletta.':'Obiettivo di oggi. Pesati a digiuno, dopo il bagno, senza vestiti, e scrivi il numero così com’è.')+'</p>'+
+      '<p class="big">'+(vis.isStart||vis.target===null?'Partenza':n1(vis.target)+'<small> kg</small>')+'</p>'+
+      '<p class="muted">'+(vis.isStart?'Pesati a digiuno, dopo il bagno, senza vestiti. Questo peso diventa il punto di partenza della scaletta.':'Obiettivo di oggi. Pesati a digiuno, dopo il bagno, senza vestiti, e scrivi il numero così com’è.')+'</p>'+
       inputBox(t,'Peso di oggi','Salva');
   } else if(rec){
-    h='<h2>Ieri era giorno di visita</h2><p class="muted">Recupera adesso, a digiuno. Obiettivo: <b>'+(rec.i===0?'partenza':n1(rec.target)+' kg')+'</b>.</p>'+inputBox(t,'Peso di oggi','Salva');
+    h='<h2>Ieri era giorno di visita</h2><p class="muted">Recupera adesso, a digiuno. Obiettivo: <b>'+(rec.isStart?'partenza':n1(rec.target)+' kg')+'</b>.</p>'+inputBox(t,'Peso di oggi','Salva');
   } else if(vis&&vis.w){
     h='<h2>Visita di oggi</h2>'+verdict(vis,p)+
       (next?'<p class="muted">Prossima visita: <b>'+fd(next.date,true)+'</b>, obiettivo <b>'+n1(next.target)+' kg</b>.</p>':'')+
@@ -243,7 +248,7 @@ function renderOggi(p){
     if(next){
       var dd=diff(t,next.date);
       h+=(h?'<hr>':'')+'<h2>Prossima visita</h2><p class="big">'+(dd===1?'Domani':'Tra '+dd+' giorni')+'</p>'+
-        '<p class="muted"><b>'+fd(next.date,true)+'</b>, mattina a digiuno. '+(next.i===0?'È la partenza: il peso di quel giorno fissa la scaletta.':(next.target===null?'':'Obiettivo: <b>'+n1(next.target)+' kg</b>.'))+'</p>';
+        '<p class="muted"><b>'+fd(next.date,true)+'</b>, mattina a digiuno. '+(next.isStart?'È la partenza: il peso di quel giorno fissa la scaletta.':(next.target===null?'':'Obiettivo: <b>'+n1(next.target)+' kg</b>.'))+'</p>';
     } else if(!vis) h+='<h2>Obiettivo raggiunto</h2><p class="muted">Sei arrivato alla fine della scaletta.</p>';
     if(lastDone&&lastDone!==vis){ h+='<hr><h2>Ultima visita · '+fd(lastDone.date)+'</h2>'+verdict(lastDone,p)+'<div class="btns"><button class="btn" onclick="VV.copy(\''+lastDone.w.date+'\')">Copia per Claude</button></div>'; }
   }
@@ -252,13 +257,13 @@ function renderOggi(p){
 function renderStrada(p){
   var el=document.getElementById('c-strada'), V=p.V, t=today();
   var last=null; WL.forEach(function(w){ if(w.date<=t) last=w; });
-  var now=p.est?(last?+last.value:p.start):(function(){var l=null;V.forEach(function(v){if(v.w)l=+v.w.value;});return l;})();
+  var now=p.est?(last?+last.value:p.start):(function(){var l=null;V.forEach(function(v){if(v.w)l=+v.w.value;});return l===null?p.start:l;})();
   var tot=p.start-CFG.goal, done=p.start-now, pc=tot>0?Math.max(0,Math.min(1,done/tot)):0;
   var h='<h2>La strada</h2>';
   if(p.start===null){ el.innerHTML=h+'<p class="muted">Arrivo a <b>'+n1(CFG.goal)+' kg</b> '+fd(V[V.length-1].date,true)+' ('+p.n+' visite). Gli obiettivi di ogni visita compaiono dopo la prima pesata.</p>'; return; }
-  h+='<p class="muted">Da <b>'+n1(p.start)+' kg</b>'+(p.est?' (stima: ultimo peso salvato)':'')+' a <b>'+n1(CFG.goal)+' kg</b>: '+p.n+' visite da −'+n1(p.pace)+' kg, arrivo <b>'+fd(V[V.length-1].date,true)+'</b>.</p>';
+  h+='<p class="muted">Da <b>'+n1(p.start)+' kg</b>'+(p.est?' (stima: ultimo peso salvato)':'')+' a <b>'+n1(CFG.goal)+' kg</b>'+(p.early?' (partenza '+fd(p.base)+')':'')+': '+(p.early?p.n+1:p.n)+' visite da −'+n1(p.pace)+' kg, arrivo <b>'+fd(V[V.length-1].date,true)+'</b>.</p>';
   h+='<div class="bar"><span style="width:'+Math.round(pc*100)+'%;background:linear-gradient(90deg,#7BE6AE,#8FADFF)"></span></div>';
-  h+='<p class="muted">'+(p.est?'Si parte alla prima visita.':'Fatto '+n1(Math.max(0,done))+' kg su '+n1(tot)+' · mancano '+n1(Math.max(0,now-CFG.goal))+' kg')+'</p>';
+  h+='<p class="muted">'+(p.est?'Si parte alla prima visita.':(p.early?'Partenza '+fd(p.base,true)+' · ':'')+'Fatto '+n1(Math.max(0,done))+' kg su '+n1(tot)+' · mancano '+n1(Math.max(0,now-CFG.goal))+' kg')+'</p>';
   h+=chart(p);
   el.innerHTML=h;
 }
@@ -273,7 +278,7 @@ function chart(p){
   function y(v){return T+(hi-v)/(hi-lo)*(H-T-B);}
   var s='<svg class="ch" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Peso reale e scaletta">';
   for(var g=lo;g<=hi;g+=Math.max(1,Math.round((hi-lo)/4))){ s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(g)+'" y2="'+y(g)+'" stroke="rgba(255,255,255,.12)"/><text x="'+(L-5)+'" y="'+(y(g)+4)+'" text-anchor="end">'+g+'</text>'; }
-  s+='<polyline fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5" stroke-dasharray="4 4" points="'+V.map(function(v){return x(v.date)+','+y(v.target);}).join(' ')+'"/>';
+  s+='<polyline fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5" stroke-dasharray="4 4" points="'+(p.early?x(p.base)+','+y(p.start)+' ':'')+V.map(function(v){return x(v.date)+','+y(v.target);}).join(' ')+'"/>';
   s+='<circle cx="'+x(d1)+'" cy="'+y(CFG.goal)+'" r="4" fill="#7BE6AE"/>';
   if(pts.length>1) s+='<polyline fill="none" stroke="#8FADFF" stroke-width="2" points="'+pts.map(function(w){return x(w.date)+','+y(+w.value);}).join(' ')+'"/>';
   var vd={}; V.forEach(function(v){ if(v.w) vd[v.w.date]=v.st; });
@@ -291,7 +296,7 @@ function renderScaletta(p){
     var isNext=!nextShown&&v.date>=t&&!v.w; if(isNext) nextShown=true;
     var st=v.st, dot=st==='ok'||st==='start'?'ok':(st==='quasi'?'mid':(st==='no'?'late':(v.date<t?'miss':'')));
     h+='<div class="sr'+(isNext?' nx':'')+'"><span class="dot '+dot+'"></span><span class="sd">'+fd(v.date)+'</span>'+
-       '<span class="st">'+(v.i===0?'partenza':(v.target===null?'—':n1(v.target)))+'</span>'+
+       '<span class="st">'+(v.isStart?'partenza':(v.target===null?'—':n1(v.target)))+'</span>'+
        '<span class="sw">'+(v.w?'<b>'+n1(v.w.value)+'</b>':(v.date<t?'saltata':''))+(v.mid?'<small> · metà '+n1(v.mid.value)+'</small>':'')+'</span></div>';
   });
   h+='</div><p class="muted">Colonne: data · obiettivo · peso pesato. Verde centrato, giallo entro 0,5 kg, rosso fuori.</p>';
@@ -305,7 +310,7 @@ function renderAll(){
 function fillCfg(){
   document.getElementById('s-goal').value=String(CFG.goal).replace('.',','); document.getElementById('s-pace').value=String(CFG.pace).replace('.',',');
   document.getElementById('s-every').value=String(CFG.every); document.getElementById('s-first').value=CFG.first;
-  document.getElementById('s-mid').checked=!!CFG.mid; document.getElementById('s-end').value=CFG.end||''; calcLine();
+  document.getElementById('s-mid').checked=!!CFG.mid; document.getElementById('s-end').value=CFG.end||''; document.getElementById('s-sd').value=CFG.sd||''; document.getElementById('s-sk').value=CFG.sk?String(CFG.sk).replace('.',','):''; calcLine();
 }
 
 function calcLine(){
@@ -315,7 +320,9 @@ function calcLine(){
   if(end&&first&&end>first){
     lp.style.display='none';
     var n=Math.max(1,Math.floor(diff(first,end)/ev)), p=plan(), txt=n+' visite dopo la partenza';
-    if(p.start!==null&&!isNaN(g)) txt='Circa <b>'+n1((p.start-g)/n)+' kg a visita</b> ('+txt+', da '+n1(p.start)+' kg'+(p.est?', stima':'')+')';
+    var sdv=document.getElementById('s-sd').value, skv=parseFloat(String(document.getElementById('s-sk').value).replace(',','.')), st0=p.start, div=n;
+    if(sdv&&!isNaN(skv)&&sdv<first){ st0=skv; div=diff(sdv,add(first,n*ev))/ev; txt=(n+1)+' visite, partenza '+fd(sdv); }
+    if(st0!==null&&!isNaN(g)) txt='Circa <b>'+n1((st0-g)/div)+' kg a visita</b> ('+txt+', da '+n1(st0)+' kg'+(p.est&&st0===p.start?', stima':'')+')';
     else txt='Il calo a visita si calcola dal peso della prima visita ('+txt+').';
     out.innerHTML=txt; out.style.display='';
   } else { lp.style.display=''; out.style.display='none'; }
@@ -324,6 +331,7 @@ function calcLine(){
 function load(){ try{ var o=JSON.parse(localStorage.getItem(LS)||'{}'); CFG=Object.assign({},DEF,o.cfg||{}); WL=Array.isArray(o.wl)?o.wl:[]; }catch(e){ WL=[]; }
   WL=WL.filter(function(x){return x&&x.date&&!isNaN(+x.value);}).sort(function(a,b){return a.date<b.date?-1:1;}); }
 function store(){ try{ localStorage.setItem(LS,JSON.stringify({cfg:CFG,wl:WL})); return true; }catch(e){ toast('Memoria del browser non disponibile'); return false; } }
+function addStartW(){ if(CFG.sd&&CFG.sk&&!wOn(CFG.sd)){ WL.push({date:CFG.sd,value:+CFG.sk}); WL.sort(function(a,b){return a.date<b.date?-1:1;}); } }
 function editWL(fn){ WL=fn(WL.slice()); store(); renderAll(); return Promise.resolve(); }
 function copyText(t){
   function fb(){ var a=document.createElement('textarea'); a.value=t; a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select(); var ok=false; try{ ok=document.execCommand('copy'); }catch(e){} a.remove(); toast(ok?'Copiato: incollalo in chat':'Copia non riuscita'); }
@@ -334,7 +342,7 @@ function report(date){
   var v=null, isMid=false; p.V.forEach(function(x){ if(x.w&&x.w.date===date) v=x; if(x.mid&&x.mid.date===date) isMid=true; });
   var t='Visite peso · '+fd(date,true)+' '+P(date).getFullYear()+': '+n1(w.value)+' kg'+(w.fat?' · grasso '+n1(w.fat)+'%':'');
   if(v){
-    if(v.i===0) t+=' · PARTENZA (visita 1)';
+    if(v.isStart) t+=' · PARTENZA (visita 1)';
     else { var lab={ok:'centrato',quasi:'quasi (entro 0,5)',no:'fuori tabella'}[v.st]; t+=' · visita '+(v.i+1)+' di '+(p.n+1)+' · tabella '+n1(v.target)+' ('+sg(+w.value-v.target)+', '+lab+')'; var pr=p.V[v.i-1]; if(pr&&pr.w) t+=' · vs visita prima '+sg(+w.value-pr.w.value); }
     if(v.late) t+=' · recuperata il venerdì';
   } else if(isMid) t+=' · pesata di controllo (facoltativa)';
@@ -363,11 +371,16 @@ window.VV={
     if(isNaN(pc)||pc<0.1||pc>2){ toast('Kg a visita tra 0,1 e 2'); return; }
     if(!/^\d{4}-\d{2}-\d{2}$/.test(f)){ toast('Data di partenza non valida'); return; }
     CFG={goal:g,pace:pc,every:+document.getElementById('s-every').value,first:f,mid:document.getElementById('s-mid').checked,end:document.getElementById('s-end').value||''};
+    var sd=document.getElementById('s-sd').value, sk=parseFloat(String(document.getElementById('s-sk').value).replace(',','.'));
+    if(sd&&!isNaN(sk)&&sk>40&&sk<150){ if(sd>=f){ toast('La partenza deve essere prima della prima visita'); return; } CFG.sd=sd; CFG.sk=Math.round(sk*10)/10; addStartW(); }
     if(store()) toast('Impostazioni salvate'); renderAll(); calcLine();
   }
 };
 function start(){
-  load(); fillCfg(); renderAll();
+  load();
+  try{ var q=new URLSearchParams(location.search), qd=q.get('partenza'), qk=parseFloat(String(q.get('kg')||'').replace(',','.'));
+    if(qd&&/^\d{4}-\d{2}-\d{2}$/.test(qd)&&qd<CFG.first&&!isNaN(qk)&&qk>40&&qk<150){ CFG.sd=qd; CFG.sk=Math.round(qk*10)/10; addStartW(); store(); history.replaceState(null,'',location.pathname); setTimeout(function(){toast('Partenza impostata: '+fd(qd)+', '+n1(qk)+' kg');},300); } }catch(e){}
+  fillCfg(); renderAll();
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) renderAll(); });
 }
 start();
