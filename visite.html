@@ -122,10 +122,11 @@ details summary{cursor:pointer}
       <details id="imp"><summary><b>Impostazioni</b></summary>
         <div class="set">
           <label>Peso obiettivo (kg)<input id="s-goal" type="text" inputmode="decimal"></label>
-          <label>Arrivo entro (vuoto = usa i kg a visita)<input id="s-end" type="date"></label>
-          <label>Kg da perdere a visita (solo senza data di arrivo)<input id="s-pace" type="text" inputmode="decimal"></label>
-          <label>Ogni quanto<select id="s-every"><option value="7">ogni settimana</option><option value="14">ogni 2 settimane</option></select></label>
-          <label>Prima visita (partenza)<input id="s-first" type="date"></label>
+          <label>Arrivo entro<input id="s-end" type="date" onchange="VV.calc()"></label>
+          <p class="muted" id="s-calc"></p>
+          <label id="l-pace">Kg da perdere a visita<input id="s-pace" type="text" inputmode="decimal"></label>
+          <label>Ogni quanto<select id="s-every" onchange="VV.calc()"><option value="7">ogni settimana</option><option value="14">ogni 2 settimane</option></select></label>
+          <label>Prima visita (partenza)<input id="s-first" type="date" onchange="VV.calc()"></label>
           <label class="inl"><input id="s-mid" type="checkbox"> Pesata di controllo facoltativa a metà (il giovedì in mezzo)</label>
           <button class="btn pri" onclick="VV.saveCfg()">Salva impostazioni</button>
           <p class="muted">La scaletta parte dal peso della prima visita. Per ripartire da capo basta mettere una nuova data di partenza. I pesi restano solo su questo telefono: dopo ogni visita tocca "Copia per Claude" e incollalo in chat.</p>
@@ -302,11 +303,23 @@ function renderAll(){
   var p=plan(); renderOggi(p); renderStrada(p); renderScaletta(p);
 }
 function fillCfg(){
-  document.getElementById('s-goal').value=CFG.goal; document.getElementById('s-pace').value=CFG.pace;
+  document.getElementById('s-goal').value=String(CFG.goal).replace('.',','); document.getElementById('s-pace').value=String(CFG.pace).replace('.',',');
   document.getElementById('s-every').value=String(CFG.every); document.getElementById('s-first').value=CFG.first;
-  document.getElementById('s-mid').checked=!!CFG.mid; document.getElementById('s-end').value=CFG.end||'';
+  document.getElementById('s-mid').checked=!!CFG.mid; document.getElementById('s-end').value=CFG.end||''; calcLine();
 }
 
+function calcLine(){
+  var end=document.getElementById('s-end').value, first=document.getElementById('s-first').value, ev=+document.getElementById('s-every').value||14;
+  var lp=document.getElementById('l-pace'), out=document.getElementById('s-calc');
+  var g=parseFloat(String(document.getElementById('s-goal').value).replace(',','.'));
+  if(end&&first&&end>first){
+    lp.style.display='none';
+    var n=Math.max(1,Math.floor(diff(first,end)/ev)), p=plan(), txt=n+' visite dopo la partenza';
+    if(p.start!==null&&!isNaN(g)) txt='Circa <b>'+n1((p.start-g)/n)+' kg a visita</b> ('+txt+', da '+n1(p.start)+' kg'+(p.est?', stima':'')+')';
+    else txt='Il calo a visita si calcola dal peso della prima visita ('+txt+').';
+    out.innerHTML=txt; out.style.display='';
+  } else { lp.style.display=''; out.style.display='none'; }
+}
 /* ---------- dati (solo nel telefono) ---------- */
 function load(){ try{ var o=JSON.parse(localStorage.getItem(LS)||'{}'); CFG=Object.assign({},DEF,o.cfg||{}); WL=Array.isArray(o.wl)?o.wl:[]; }catch(e){ WL=[]; }
   WL=WL.filter(function(x){return x&&x.date&&!isNaN(+x.value);}).sort(function(a,b){return a.date<b.date?-1:1;}); }
@@ -338,6 +351,7 @@ window.VV={
     editWL(function(w){ w=w.filter(function(x){return x.date!==date;}); var e={date:date,value:Math.round(v*10)/10}; if(!isNaN(f)&&f>3&&f<60) e.fat=f; w.push(e); return w.sort(function(a,b){return a.date<b.date?-1:1;}); })
       .then(function(){ toast('Salvato. Ora tocca Copia per Claude'); });
   },
+  calc:function(){ calcLine(); },
   copy:function(date){ copyText(report(date)); },
   del:function(date){
     editWL(function(w){ return w.filter(function(x){return x.date!==date;}); }).then(function(){ toast('Tolto: riscrivilo'); });
@@ -349,7 +363,7 @@ window.VV={
     if(isNaN(pc)||pc<0.1||pc>2){ toast('Kg a visita tra 0,1 e 2'); return; }
     if(!/^\d{4}-\d{2}-\d{2}$/.test(f)){ toast('Data di partenza non valida'); return; }
     CFG={goal:g,pace:pc,every:+document.getElementById('s-every').value,first:f,mid:document.getElementById('s-mid').checked,end:document.getElementById('s-end').value||''};
-    if(store()) toast('Impostazioni salvate'); renderAll();
+    if(store()) toast('Impostazioni salvate'); renderAll(); calcLine();
   }
 };
 function start(){
